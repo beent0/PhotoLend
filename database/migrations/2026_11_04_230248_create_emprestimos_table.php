@@ -16,7 +16,6 @@ return new class extends Migration
             $table->foreignId('reservation_id')->unique()->constrained('reservas', 'reservation_id')->cascadeOnDelete();
             $table->foreignId('manager_id')->constrained('users', 'user_id')->cascadeOnDelete();
             $table->dateTime('picked_up_at');
-            $table->dateTime('due_date');
             $table->timestamps();
         });
     }
