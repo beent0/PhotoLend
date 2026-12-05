@@ -28,7 +28,7 @@ Git rule: one branch per task (`feature/<name>`), pull request into `main`, anot
 - [ ] Push repo to GitHub, add all 3 members (RNF05) — João
 - [ ] Set up task board (Jira/Trello/GitHub Projects) with these tasks (RNF05) — João
 - [ ] Configure MySQL in `.env` / `.env.example` (RNF01) — João
-- [ ] Replace default `README.md` with project setup instructions — João
+- [x] Replace default `README.md` with project setup instructions — João
 
 ## Phase 1 — Database (João)
 - [x] Migrations for all entities ([[002 - Migrations from domain model]]) (RNF02)
