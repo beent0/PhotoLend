@@ -4,44 +4,57 @@ tags: [todo]
 
 # PhotoLend — TODO (start to finish)
 
-Source: project report `PhotoLend _ JB MS YM.pdf` (RF = functional requirement, RN = business rule, RNF = non-functional requirement).
+Sources: teacher's assignment `Projeto_PW_2026_2027.pdf`, group report `PhotoLend _ JB MS YM.pdf` (RF = functional requirement, RN = business rule, RNF = non-functional requirement).
 Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], [[003 - Fix date columns]]
 
+## Deadlines (2026; assignment PDF says 2025 by mistake)
+- P1 — Data layer (migrations, models, relations): 30-10-2026 ✅ delivered
+- **P2 — Business logic + Web interface + API: 11-12-2026**
+- Individual defense: 18-12-2026
+
+> [!warning] Assignment rule
+> "Cada aluno deverá ser responsável pela implementação completa de, pelo menos, um recurso da aplicação, desde a sua estrutura na base de dados até à interface Web e à API, incluindo a implementação dos respetivos métodos CRUD."
+> This split is by layer, so nobody owns a resource from DB to Web to API. Confirm with the teacher that it is accepted, or have each person also own one resource end to end.
+
 ## Who does what
-| Person | Area | Requirements |
+| Person | Layer | Owns |
 |---|---|---|
-| **João Bento** | Foundation + Administrador | Setup, DB, models, seeders, auth, roles, RF01, RF13–RF15, HTTPS, backups |
-| **Manuel Santos** | Utilizador + UI | RF02–RF07, RN01–RN03, layout, responsive, WCAG |
-| **Yuri Moreira** | Gestor + API | RF08–RF12, RN04–RN07, REST API, rate limit, API docs, performance |
+| **João Bento** | Database + business logic | Migrations, models, relations, factories, seeders, roles, business rules (RN01–RN07) shared by Web and API |
+| **Manuel Santos** | Web interface | Auth screens, layout, Blade views, web controllers, dashboards, Tailwind |
+| **Yuri Moreira** | API | REST API CRUD for every resource, API auth, rate limiting, API docs |
 
-## Work order
-1. **João** finishes Phases 1–4 first: everyone else depends on models, seeders and roles.
-2. While João works on those: **Manuel** builds the shared layout (Phase 9), **Yuri** designs the API endpoints and docs (Phase 8).
-3. After Phase 4 is merged, all three work on their features in parallel (Phases 5, 6, 7).
-4. **Manuel** owns the availability check (RN01/RN02). **Yuri** reuses it when approving reservations, so agree on its interface early.
-5. Everyone writes tests for their own features. Everyone updates the report at the end.
+Business rules live in models/services (João), so Web (Manuel) and API (Yuri) call the same code and never duplicate it.
 
-Git rule: one branch per task (`feature/<name>`), pull request into `main`, another member reviews. Each person commits their own work (RNF05).
+## Plan (6 days)
+| Day | João (DB) | Manuel (Web) | Yuri (API) |
+|---|---|---|---|
+| 05-12 / 06-12 | Models, relations, `User` fix | Breeze install, layout, navigation | `php artisan install:api`, route list, Sanctum |
+| 07-12 | Factories, seeders, roles | Catalogue + CRUD views (categories, equipment) | CRUD categories, equipment, users |
+| 08-12 | Business rules (availability, approve, pickup, return) | Reservation views (user side) | CRUD reservations, loans, returns, maintenance |
+| 09-12 | Overdue + dashboard queries | Gestor views + both dashboards | Rate limit, API docs |
+| 10-12 | Tests for rules, help others | UI polish, responsive check | API tests |
+| 11-12 | **Deliver: code + PDF + contributions** | | |
 
-## Phase 0 — Setup
+## Shared / group
 - [x] Create Laravel project ([[001 - Project Creation]]) — João
-- [ ] Push repo to GitHub, add all 3 members (RNF05) — João
-- [ ] Set up task board (Jira/Trello/GitHub Projects) with these tasks (RNF05) — João
-- [ ] Configure MySQL in `.env` / `.env.example` (RNF01) — João
-- [x] Replace default `README.md` with project setup instructions — João
+- [x] Push repo to GitHub — João
+- [x] Replace default `README.md` — João
+- [ ] Add Manuel and Yuri as collaborators on GitHub — João
+- [ ] Task board (GitHub Projects / Trello / Jira) with these tasks — **mandatory** — João
+- [ ] Merge `fix/date-columns` into `master` — João
+- [ ] Agree state values (below) before coding — all
+  - equipment: `disponivel`, `reservado`, `emprestado`, `manutencao`, `inativo`
+  - reservation: `pendente`, `aprovada`, `recusada`, `cancelada`, `levantada`, `concluida`
+  - return `final_state`: `bom`, `danificado`, `incompleto`
+- [ ] Agree overlap rule `[start, end)`: periods overlap when `a.start < b.end AND b.start < a.end` — all
 
-## Phase 1 — Database (João)
+## João — Database + business logic
+### Database
 - [x] Migrations for all entities ([[002 - Migrations from domain model]]) (RNF02)
-- [ ] Decide equipment states list: `disponivel`, `reservado`, `emprestado`, `manutencao`, `inativo` (RF03) — whole group agrees
-- [ ] Decide reservation states list: `pendente`, `aprovada`, `recusada`, `cancelada`, `levantada`, `concluida` — whole group agrees
-- [ ] Decide return `final_state` values: `bom`, `danificado`, `incompleto` (RF10) — whole group agrees
-- [ ] Review `cascadeOnDelete()` on loans/returns: deleting a user or equipment wipes history
 - [x] Fix date columns ([[003 - Fix date columns]])
-- [ ] Agree overlap rule `[start, end)` for RN01/RN02 — Manuel + Yuri
-- [ ] Update report diagram: remove `due_date` from Empréstimos — João
-- [ ] Run `php artisan migrate:fresh` on MySQL to confirm schema works
+- [ ] Switch `.env.example` to MySQL and run `php artisan migrate:fresh` (RNF01)
 
-## Phase 2 — Models (João)
+### Models
 - [ ] Fix `User`: `$primaryKey = 'user_id'`, fillable `username`/`role`, password `hashed` cast (RNF08)
 - [ ] Models with custom `$table` and `$primaryKey`: `Categoria`, `Equipamento`, `Reserva`, `Emprestimo`, `Devolucao`, `Manutencao`
 - [ ] Relations:
@@ -51,66 +64,82 @@ Git rule: one branch per task (`feature/<name>`), pull request into `main`, anot
   - [ ] `Reserva` hasOne `Emprestimo`
   - [ ] `Emprestimo` hasOne `Devolucao`, belongsTo `User` as manager
   - [ ] `Equipamento` hasMany `Manutencao`
-- [ ] Role helpers on `User` (`isGestor()`, `isAdmin()`)
+- [ ] Role helpers on `User`: `isGestor()`, `isAdmin()`
 
-## Phase 3 — Factories & Seeders (João) (RNF02)
+### Factories & seeders (RNF02)
 - [ ] Fix `UserFactory` and `DatabaseSeeder` (`name` → `username`, add `role`)
 - [ ] Factories for every model
-- [ ] Seeder: 1 admin, 1+ gestor, several utilizadores, categories (câmaras, lentes, iluminação, áudio), equipment, sample reservations/loans/returns/maintenance
+- [ ] Seeder: 1 admin, 1 gestor, several utilizadores, categories (câmaras, lentes, iluminação, áudio), equipment, sample reservations/loans/returns/maintenance
 
-## Phase 4 — Authentication & access control (João)
-- [ ] Register / login / logout (RF01) — e.g. Laravel Breeze
-- [ ] Role middleware or Gates/Policies: utilizador < gestor < administrador (RNF04)
-- [ ] Protect every route by role (RNF04)
+### Roles (RNF04)
+- [ ] Role middleware (`role:gestor`, `role:administrador`) used by both web and API routes
 
-## Phase 5 — Utilizador features (Manuel)
-- [ ] Equipment catalogue with search by name, brand, category (RF02)
-- [ ] Show equipment state + availability check for a date range (RF03)
-- [ ] Availability check shared with Yuri (RN01, RN02)
-- [ ] Create reservation with 1+ equipment and start/end date (RF04)
-  - [ ] Validate end date ≥ start date (RN03)
-  - [ ] Block overlap with approved reservations (RN01)
-  - [ ] Block overlap with maintenance periods (RN02)
-- [ ] My reservations list + cancel if not yet picked up (RF05)
+### Business rules (called by Web and API)
+- [ ] `Equipamento::isAvailable($start, $end)`: no approved reservation (RN01) or maintenance (RN02) overlapping
+- [ ] Create reservation: end ≥ start (RN03), at least 1 equipment, all available
+- [ ] Approve / refuse reservation: re-check RN01 on approve (RF08)
+- [ ] Cancel reservation if not picked up (RF05)
+- [ ] Pickup: only `aprovada`, max 1 loan per reservation (RF09, RN04)
+- [ ] Return: equipment → `disponivel`, or `manutencao` if `danificado` (RF10, RN05, RN06)
+- [ ] Maintenance makes equipment unavailable in its period (RF11)
+- [ ] Overdue scope: `reservas.end_date < now()` and no return (RN07)
+- [ ] Dashboard queries: equipment by state, ongoing loans, overdue, reservations per user (RF07, RF12)
+- [ ] Feature tests for RN01–RN07
+
+## Manuel — Web interface
+- [ ] Install Laravel Breeze (Blade + Tailwind): register, login, logout (RF01)
+- [ ] Shared layout + navigation that changes by role
+- [ ] Replace default `welcome.blade.php`
+- [ ] Catalogue: list, search by name/brand/category, show state (RF02, RF03)
+- [ ] Availability check for a date range (RF03)
+- [ ] Create reservation: choose equipment + dates (RF04)
+- [ ] My reservations + cancel (RF05)
 - [ ] My loans and returns history (RF06)
 - [ ] User dashboard: active reservations, upcoming returns, history (RF07)
+- [ ] Gestor: all reservations, approve / refuse (RF08)
+- [ ] Gestor: register pickup (RF09) and return with final state (RF10)
+- [ ] Gestor: maintenance CRUD (RF11)
+- [ ] Gestor dashboard: equipment by state, ongoing loans, overdue, reservations per user (RF12)
+- [ ] Admin: categories CRUD (RF13)
+- [ ] Admin: equipment CRUD (RF14)
+- [ ] Admin: users list + change role (RF15)
+- [ ] Form validation messages shown in the UI
+- [ ] Responsive check on mobile (RNF03)
 
-## Phase 6 — Gestor features (Yuri)
-- [ ] List all reservations, approve / refuse (RF08) — re-check RN01 on approval with Manuel's availability check
-- [ ] Register pickup of approved reservation → creates loan (RF09, RN04)
-- [ ] Register return with date and final state (RF10, RN05)
-  - [ ] Equipment back to `disponivel`, or `manutencao` if `danificado` (RN06)
-- [ ] Register maintenance periods for equipment (RF11)
-- [ ] Management dashboard: equipment by state, ongoing loans, overdue loans (RF12, RN07)
+## Yuri — API
+- [ ] `php artisan install:api` (Sanctum + `routes/api.php`)
+- [ ] Login endpoint returning a token; all other routes behind `auth:sanctum` + role middleware (RNF04)
+- [ ] API Resources (JSON format) for every model
+- [ ] CRUD `/api/categorias` (admin write)
+- [ ] CRUD `/api/equipamentos` (admin write, everyone read, search filters)
+- [ ] CRUD `/api/reservas` (user own, gestor all) + approve/refuse/cancel
+- [ ] CRUD `/api/emprestimos` (gestor) — pickup
+- [ ] CRUD `/api/devolucoes` (gestor) — return
+- [ ] CRUD `/api/manutencoes` (gestor)
+- [ ] `/api/users` (admin) + change role
+- [ ] Rate limiting: 60 req/min per IP (RNF07)
+- [ ] API documentation for every endpoint (RNF13) — e.g. Scribe, or a markdown table
+- [ ] Postman collection or feature tests for each endpoint
 
-## Phase 7 — Administrador features (João)
-- [ ] CRUD categories (RF13)
-- [ ] CRUD equipment (RF14)
-- [ ] Manage users and assign roles (RF15)
+## Delivery PDF (11-12) — all
+- [ ] Problem analysis, requirements, domain model, database model — update from P1 report — João
+- [ ] Update domain model diagram: `due_date` removed, dates are `dateTime` — João
+- [ ] Main implementation decisions (date model, overlap rule, roles, business rules in models) — João
+- [ ] Web interface section with screenshots — Manuel
+- [ ] API section + link to docs — Yuri
+- [ ] **Contribution of each member** (mandatory) — all
+- [ ] Fix report numbering: RNF14 missing, RF16 not defined (define RF16 = REST API CRUD)
+- [ ] Mark out-of-scope RNFs (see below)
 
-## Phase 8 — REST API (Yuri)
-- [ ] Define RF16 (referenced in RNF13, missing from report) and its API routes for CRUD operations
-- [ ] Rate limiting 60 req/min per IP (RNF07)
-- [ ] API documentation for all CRUD operations (RNF13)
+## Defense (18-12) — individual
+- [ ] Each person can demo and explain their own layer
+- [ ] Each person can explain the parts they depend on (e.g. Manuel and Yuri explain the business rules they call)
 
-## Phase 9 — UI (Manuel)
-- [ ] Shared Blade layout + navigation per role (start early, others use it)
-- [ ] Responsive, consistent design (RNF03)
-- [ ] WCAG 2.1 AA: labels, contrast, screen reader support (RNF12)
-- [ ] Replace default `welcome.blade.php`
-
-## Phase 10 — Non-functional / deployment
-- [ ] Force HTTPS (RNF06) — João
-- [ ] Daily automated MySQL backups (RNF10) — João
-- [ ] Response time < 500 ms: eager loading, indexes (RNF09) — Yuri
-- [ ] Support 50 concurrent users — simple load test (RNF15) — Yuri
-- [ ] Uptime 99.9% during working hours — describe hosting plan (RNF11) — João
-- [ ] Fix report numbering: RNF14 missing, RF16 not defined — Manuel
-
-## Phase 11 — Testing & delivery
-- [ ] Feature tests for RN01–RN03 and utilizador features — Manuel
-- [ ] Feature tests for RN04–RN07 and gestor features — Yuri
-- [ ] Feature tests for role access (RNF04) and admin CRUD — João
-- [ ] Remove example tests — João
-- [ ] Update report with final implementation — all
-- [ ] Final presentation / delivery — all
+## Out of scope for P2
+Listed in the report but not required by the assignment. State them as future work in the PDF:
+- RNF06 HTTPS (deployment)
+- RNF09 < 500 ms response time
+- RNF10 daily backups
+- RNF11 99.9% uptime
+- RNF12 full WCAG 2.1 AA (basic labels and contrast only)
+- RNF15 50 concurrent users
