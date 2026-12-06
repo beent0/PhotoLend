@@ -1,5 +1,5 @@
 ---
-commit: (not committed yet)
+commit: 651c099 (merged in PR #1, #2)
 author: JoaoBento
 date: 2026-12-05
 tags: [changelog, database]

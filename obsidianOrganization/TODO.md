@@ -5,7 +5,7 @@ tags: [todo]
 # PhotoLend — TODO (start to finish)
 
 Sources: teacher's assignment `Projeto_PW_2026_2027.pdf`, group report `PhotoLend _ JB MS YM.pdf` (RF = functional requirement, RN = business rule, RNF = non-functional requirement).
-Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], [[003 - Fix date columns]]
+Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], [[003 - Fix date columns]], [[004 - API base (Sanctum auth)]]
 
 ## Deadlines (2026; assignment PDF says 2025 by mistake)
 - P1 — Data layer (migrations, models, relations): 30-10-2026 ✅ delivered
@@ -41,7 +41,7 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 - [x] Replace default `README.md` — João
 - [ ] Add Manuel and Yuri as collaborators on GitHub — João
 - [ ] Task board (GitHub Projects / Trello / Jira) with these tasks — **mandatory** — João
-- [ ] Merge `fix/date-columns` into `master` — João
+- [x] Merge `fix/date-columns` into `master` — João
 - [ ] Agree state values (below) before coding — all
   - equipment: `disponivel`, `reservado`, `emprestado`, `manutencao`, `inativo`
   - reservation: `pendente`, `aprovada`, `recusada`, `cancelada`, `levantada`, `concluida`
@@ -107,8 +107,8 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 - [ ] Responsive check on mobile (RNF03)
 
 ## Yuri — API
-- [ ] `php artisan install:api` (Sanctum + `routes/api.php`)
-- [ ] Login endpoint returning a token; all other routes behind `auth:sanctum` + role middleware (RNF04)
+- [x] `php artisan install:api` (Sanctum + `routes/api.php`) ([[004 - API base (Sanctum auth)]])
+- [ ] Login endpoint returning a token; all other routes behind `auth:sanctum` + role middleware (RNF04) — login/logout/me done, role middleware pending
 - [ ] API Resources (JSON format) for every model
 - [ ] CRUD `/api/categorias` (admin write)
 - [ ] CRUD `/api/equipamentos` (admin write, everyone read, search filters)
@@ -117,7 +117,7 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 - [ ] CRUD `/api/devolucoes` (gestor) — return
 - [ ] CRUD `/api/manutencoes` (gestor)
 - [ ] `/api/users` (admin) + change role
-- [ ] Rate limiting: 60 req/min per IP (RNF07)
+- [x] Rate limiting: 60 req/min per IP (RNF07)
 - [ ] API documentation for every endpoint (RNF13) — e.g. Scribe, or a markdown table
 - [ ] Postman collection or feature tests for each endpoint
 
