@@ -55,7 +55,7 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 - [ ] Switch `.env.example` to MySQL and run `php artisan migrate:fresh` (RNF01)
 
 ### Models
-- [ ] Fix `User`: `$primaryKey = 'user_id'`, fillable `username`/`role`, password `hashed` cast (RNF08)
+- [x] Fix `User`: `$primaryKey = 'user_id'`, fillable `username`/`role`, password `hashed` cast (RNF08) ([[004 - API base (Sanctum auth)]])
 - [ ] Models with custom `$table` and `$primaryKey`: `Categoria`, `Equipamento`, `Reserva`, `Emprestimo`, `Devolucao`, `Manutencao`
 - [ ] Relations:
   - [ ] `User` hasMany `Reserva`
@@ -67,7 +67,7 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 - [ ] Role helpers on `User`: `isGestor()`, `isAdmin()`
 
 ### Factories & seeders (RNF02)
-- [ ] Fix `UserFactory` and `DatabaseSeeder` (`name` → `username`, add `role`)
+- [x] Fix `UserFactory` and `DatabaseSeeder` (`name` → `username`, add `role`) ([[004 - API base (Sanctum auth)]])
 - [ ] Factories for every model
 - [ ] Seeder: 1 admin, 1 gestor, several utilizadores, categories (câmaras, lentes, iluminação, áudio), equipment, sample reservations/loans/returns/maintenance
 
