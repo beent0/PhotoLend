@@ -5,7 +5,7 @@ tags: [todo]
 # PhotoLend — TODO (start to finish)
 
 Sources: teacher's assignment `Projeto_PW_2026_2027.pdf`, group report `PhotoLend _ JB MS YM.pdf` (RF = functional requirement, RN = business rule, RNF = non-functional requirement).
-Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], [[003 - Fix date columns]], [[004 - API base (Sanctum auth)]]
+Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], [[003 - Fix date columns]], [[004 - API base (Sanctum auth)]], [[005 - Role middleware]]
 
 ## Deadlines (2026; assignment PDF says 2025 by mistake)
 - P1 — Data layer (migrations, models, relations): 30-10-2026 ✅ delivered
@@ -64,7 +64,7 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
   - [ ] `Reserva` hasOne `Emprestimo`
   - [ ] `Emprestimo` hasOne `Devolucao`, belongsTo `User` as manager
   - [ ] `Equipamento` hasMany `Manutencao`
-- [ ] Role helpers on `User`: `isGestor()`, `isAdmin()`
+- [x] Role helpers on `User`: `isGestor()`, `isAdmin()` ([[005 - Role middleware]])
 
 ### Factories & seeders (RNF02)
 - [x] Fix `UserFactory` and `DatabaseSeeder` (`name` → `username`, add `role`) ([[004 - API base (Sanctum auth)]])
@@ -72,7 +72,7 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 - [ ] Seeder: 1 admin, 1 gestor, several utilizadores, categories (câmaras, lentes, iluminação, áudio), equipment, sample reservations/loans/returns/maintenance
 
 ### Roles (RNF04)
-- [ ] Role middleware (`role:gestor`, `role:administrador`) used by both web and API routes
+- [x] Role middleware (`role:gestor`, `role:administrador`) used by both web and API routes ([[005 - Role middleware]])
 
 ### Business rules (called by Web and API)
 - [ ] `Equipamento::isAvailable($start, $end)`: no approved reservation (RN01) or maintenance (RN02) overlapping
@@ -108,7 +108,7 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 
 ## Yuri — API
 - [x] `php artisan install:api` (Sanctum + `routes/api.php`) ([[004 - API base (Sanctum auth)]])
-- [ ] Login endpoint returning a token; all other routes behind `auth:sanctum` + role middleware (RNF04) — login/logout/me done, role middleware pending
+- [x] Login endpoint returning a token; all other routes behind `auth:sanctum` + role middleware (RNF04)
 - [ ] API Resources (JSON format) for every model
 - [ ] CRUD `/api/categorias` (admin write)
 - [ ] CRUD `/api/equipamentos` (admin write, everyone read, search filters)
