@@ -119,4 +119,21 @@ class AuthTest extends TestCase
         $this->assertDatabaseMissing('personal_access_tokens', ['id' => (int) strtok($postman, '|')]);
         $this->assertDatabaseHas('personal_access_tokens', ['id' => (int) strtok($telemovel, '|'), 'name' => 'telemovel']);
     }
+
+    public function test_login_throttle_is_per_account_not_per_ip(): void
+    {
+        User::factory()->create(['username' => 'ana']);
+        User::factory()->create(['username' => 'rui']);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/login', ['login' => 'ana', 'password' => 'wrong'])->assertUnprocessable();
+        }
+
+        // Same account: blocked, also with different capitalisation.
+        $this->postJson('/api/login', ['login' => 'ana', 'password' => 'password'])->assertTooManyRequests();
+        $this->postJson('/api/login', ['login' => 'Ana', 'password' => 'password'])->assertTooManyRequests();
+
+        // Another account from the same IP is not affected.
+        $this->postJson('/api/login', ['login' => 'rui', 'password' => 'password'])->assertOk();
+    }
 }
