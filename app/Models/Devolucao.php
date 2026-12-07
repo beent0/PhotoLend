@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Devolucao extends Model
 {
@@ -25,5 +26,13 @@ class Devolucao extends Model
         return [
             'returned_at' => 'datetime',
         ];
+    }
+
+    /**
+     * @return BelongsTo<Emprestimo, $this>
+     */
+    public function emprestimo(): BelongsTo
+    {
+        return $this->belongsTo(Emprestimo::class, 'loan_id', 'loan_id');
     }
 }

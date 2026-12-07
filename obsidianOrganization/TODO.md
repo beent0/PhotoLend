@@ -57,13 +57,13 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 ### Models
 - [x] Fix `User`: `$primaryKey = 'user_id'`, fillable `username`/`role`, password `hashed` cast (RNF08) ([[004 - API base (Sanctum auth)]])
 - [x] Models with custom `$table` and `$primaryKey`: `Categoria`, `Equipamento`, `Reserva`, `Emprestimo`, `Devolucao`, `Manutencao` ([[008 - Categorias API]], [[009 - Users API]], [[010 - Eloquent models]])
-- [ ] Relations:
-  - [ ] `User` hasMany `Reserva`
-  - [ ] `Categoria` hasMany `Equipamento`
-  - [ ] `Reserva` belongsToMany `Equipamento` (pivot `reserva_equipamento`)
-  - [ ] `Reserva` hasOne `Emprestimo`
-  - [ ] `Emprestimo` hasOne `Devolucao`, belongsTo `User` as manager
-  - [ ] `Equipamento` hasMany `Manutencao`
+- [x] Relations: ([[011 - Eloquent relations]])
+  - [x] `User` hasMany `Reserva`
+  - [x] `Categoria` hasMany `Equipamento`
+  - [x] `Reserva` belongsToMany `Equipamento` (pivot `reserva_equipamento`)
+  - [x] `Reserva` hasOne `Emprestimo`
+  - [x] `Emprestimo` hasOne `Devolucao`, belongsTo `User` as manager
+  - [x] `Equipamento` hasMany `Manutencao`
 - [x] Role helpers on `User`: `isGestor()`, `isAdmin()` ([[005 - Role middleware]])
 
 ### Factories & seeders (RNF02)

@@ -4,6 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Reserva extends Model
 {
@@ -27,5 +30,30 @@ class Reserva extends Model
             'start_date' => 'datetime',
             'end_date' => 'datetime',
         ];
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id', 'user_id');
+    }
+
+    // equipamentos da reserva (many-to-many, tabela pivot reserva_equipamento)
+    /**
+     * @return BelongsToMany<Equipamento, $this>
+     */
+    public function equipamentos(): BelongsToMany
+    {
+        return $this->belongsToMany(Equipamento::class, 'reserva_equipamento', 'reservation_id', 'equipment_id', 'reservation_id', 'equipment_id')->withTimestamps();
+    }
+
+    /**
+     * @return HasOne<Emprestimo, $this>
+     */
+    public function emprestimo(): HasOne
+    {
+        return $this->hasOne(Emprestimo::class, 'reservation_id', 'reservation_id');
     }
 }
