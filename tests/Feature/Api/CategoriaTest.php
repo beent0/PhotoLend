@@ -147,6 +147,20 @@ class CategoriaTest extends TestCase
         $this->assertDatabaseCount('categorias', 1);
     }
 
+    public function test_text_that_is_not_utf8_is_rejected_and_the_list_keeps_working(): void
+    {
+        $this->actingAsAdmin();
+        $windows1252 = "Drones com c\xE2mara"; // "câmara" in Windows-1252, as a misconfigured client would send it
+
+        // Form data, because invalid bytes cannot be written as JSON.
+        $this->post('/api/categorias', ['category_name' => 'Drones', 'description' => $windows1252], ['Accept' => 'application/json'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('description');
+
+        $this->assertDatabaseMissing('categorias', ['category_name' => 'Drones']);
+        $this->getJson('/api/categorias')->assertOk();
+    }
+
     public function test_admin_updates_categoria(): void
     {
         $this->actingAsAdmin();

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\ValidUtf8;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -24,10 +25,10 @@ class UpdateCategoriaRequest extends FormRequest
     {
         return [
             'category_name' => [
-                'sometimes', 'required', 'string', 'max:100',
+                'sometimes', 'required', 'string', new ValidUtf8, 'max:100',
                 Rule::unique('categorias', 'category_name')->ignore($this->route('categoria')),
             ],
-            'description' => ['sometimes', 'nullable', 'string', 'max:1000'],
+            'description' => ['sometimes', 'nullable', 'string', new ValidUtf8, 'max:1000'],
         ];
     }
 }

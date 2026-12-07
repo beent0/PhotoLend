@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\ValidUtf8;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -23,8 +24,8 @@ class StoreCategoriaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'category_name' => ['required', 'string', 'max:100', Rule::unique('categorias', 'category_name')],
-            'description' => ['nullable', 'string', 'max:1000'],
+            'category_name' => ['required', 'string', new ValidUtf8, 'max:100', Rule::unique('categorias', 'category_name')],
+            'description' => ['nullable', 'string', new ValidUtf8, 'max:1000'],
         ];
     }
 }
