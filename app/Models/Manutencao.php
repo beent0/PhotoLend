@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Manutencao extends Model
 {
@@ -26,5 +27,13 @@ class Manutencao extends Model
             'start_date' => 'datetime',
             'end_date' => 'datetime',
         ];
+    }
+
+    /**
+     * @return BelongsTo<Equipamento, $this>
+     */
+    public function equipamento(): BelongsTo
+    {
+        return $this->belongsTo(Equipamento::class, 'equipment_id', 'equipment_id');
     }
 }
