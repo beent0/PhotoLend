@@ -6,9 +6,9 @@ branch: feat/11-factories
 tags: [changelog, factories]
 ---
 
-# 012 - Factories
+# 013 - Factories
 
-Back to [[TODO]] · Previous: [[011 - Eloquent relations]]
+Back to [[TODO]] · Previous: [[012 - Eloquent relations]]
 
 ## Summary
 Factories for the four models that had none: `Reserva`, `Emprestimo`, `Devolucao`, `Manutencao`. Every model now has a factory (RNF02).
