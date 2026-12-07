@@ -25,4 +25,13 @@ class Categoria extends Model
     {
         return $this->hasMany(Equipamento::class, 'category_id', 'category_id');
     }
+
+    /**
+     * The FK equipamentos.category_id cascades on delete, so deleting a category
+     * would delete its equipment (and their reservations). Only empty ones go.
+     */
+    public function canBeDeleted(): bool
+    {
+        return ! $this->equipamentos()->exists();
+    }
 }
