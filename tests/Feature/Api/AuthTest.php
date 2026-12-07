@@ -104,4 +104,19 @@ class AuthTest extends TestCase
 
         $this->getJson('/api/me')->assertHeader('X-RateLimit-Limit', '60');
     }
+
+    public function test_logout_only_revokes_the_token_used(): void
+    {
+        User::factory()->create(['username' => 'ana']);
+        $credentials = ['login' => 'ana', 'password' => 'password'];
+
+        $postman = $this->postJson('/api/login', $credentials + ['device_name' => 'postman'])->json('token');
+        $telemovel = $this->postJson('/api/login', $credentials + ['device_name' => 'telemovel'])->json('token');
+
+        $this->withToken($postman)->postJson('/api/logout')->assertNoContent();
+
+        // The token id is the part before the "|".
+        $this->assertDatabaseMissing('personal_access_tokens', ['id' => (int) strtok($postman, '|')]);
+        $this->assertDatabaseHas('personal_access_tokens', ['id' => (int) strtok($telemovel, '|'), 'name' => 'telemovel']);
+    }
 }
