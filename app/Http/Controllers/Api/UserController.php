@@ -12,7 +12,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * RF15. Every action is for the administrador only (see routes/api.php).
@@ -61,6 +63,17 @@ class UserController extends Controller
     {
         $user->update($request->validated());
 
+        // A new password logs the user out of every API client (e.g. a leaked password).
+        // When admins change their own, the token making this request survives.
+        if ($request->has('password')) {
+            $current = $request->user()->currentAccessToken();
+
+            $user->tokens()
+                ->when($request->user()->is($user) && $current instanceof PersonalAccessToken,
+                    fn ($query) => $query->whereKeyNot($current->getKey()))
+                ->delete();
+        }
+
         return new UserResource($user);
     }
 
@@ -79,7 +92,11 @@ class UserController extends Controller
             ], 409);
         }
 
-        $user->delete();
+        // personal_access_tokens is polymorphic (no FK), so tokens would outlive the user.
+        DB::transaction(function () use ($user) {
+            $user->tokens()->delete();
+            $user->delete();
+        });
 
         return response()->noContent();
     }

@@ -343,7 +343,60 @@ class UserTest extends TestCase
             ->assertJsonPath('data.role', 'gestor');
     }
 
+    // ---- Tokens: real Bearer tokens, because Sanctum::actingAs has no stored token ----
+
+    public function test_password_change_revokes_the_users_tokens(): void
+    {
+        $adminToken = User::factory()->administrador()->create()->createToken('admin')->plainTextToken;
+        $user = User::factory()->create();
+        $user->createToken('telemovel');
+        $user->createToken('portatil');
+
+        $this->withToken($adminToken)
+            ->patchJson("/api/users/{$user->user_id}", ['password' => 'nova-pass-1', 'password_confirmation' => 'nova-pass-1'])
+            ->assertOk();
+
+        $this->assertSame(0, $user->tokens()->count());
+    }
+
+    public function test_other_changes_keep_the_users_tokens(): void
+    {
+        $adminToken = User::factory()->administrador()->create()->createToken('admin')->plainTextToken;
+        $user = User::factory()->create();
+        $user->createToken('telemovel');
+
+        $this->withToken($adminToken)
+            ->patchJson("/api/users/{$user->user_id}", ['role' => 'gestor'])
+            ->assertOk();
+
+        $this->assertSame(1, $user->tokens()->count());
+    }
+
+    public function test_admin_changing_own_password_keeps_only_the_current_token(): void
+    {
+        $admin = User::factory()->administrador()->create();
+        $current = $admin->createToken('este');
+        $admin->createToken('outro');
+
+        $this->withToken($current->plainTextToken)
+            ->patchJson("/api/users/{$admin->user_id}", ['password' => 'nova-pass-1', 'password_confirmation' => 'nova-pass-1'])
+            ->assertOk();
+
+        $this->assertSame([$current->accessToken->getKey()], $admin->tokens()->pluck('id')->all());
+    }
+
     // ---- Delete ----
+
+    public function test_deleting_a_user_deletes_their_tokens(): void
+    {
+        $this->actingAsAdmin();
+        $user = User::factory()->create();
+        $user->createToken('telemovel');
+
+        $this->deleteJson("/api/users/{$user->user_id}")->assertNoContent();
+
+        $this->assertDatabaseMissing('personal_access_tokens', ['tokenable_id' => $user->user_id]);
+    }
 
     public function test_admin_cannot_delete_themselves(): void
     {
