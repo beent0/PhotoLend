@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable(['username', 'email', 'password', 'role'])]
@@ -51,5 +52,19 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->hasRole(Role::Administrador);
+    }
+
+    /**
+     * The FKs reservas.user_id and emprestimos.manager_id cascade on delete, so
+     * deleting a user with history would erase reservations and loans. Only
+     * users with no history go.
+     *
+     * Query builder for now because the Reserva/Emprestimo models don't exist yet;
+     * switch to relations (reservas(), emprestimosRegistados()) once they do.
+     */
+    public function canBeDeleted(): bool
+    {
+        return ! DB::table('reservas')->where('user_id', $this->user_id)->exists()
+            && ! DB::table('emprestimos')->where('manager_id', $this->user_id)->exists();
     }
 }

@@ -31,7 +31,7 @@ Demo accounts (`php artisan migrate:fresh --seed`), password `password` for all:
 | `401` | No token or invalid token: `{"message":"Unauthenticated."}` |
 | `403` | Logged in, wrong role: `{"message":"Não tem permissão para aceder a este recurso."}` |
 | `404` | Resource not found |
-| `409` | Conflict with the current state (e.g. deleting a category that has equipment) |
+| `409` | Conflict with the current state (e.g. deleting a category that has equipment, or a user with reservations) |
 | `422` | Validation failed: `{"message": "...", "errors": {"field": ["..."]}}` |
 | `429` | Too many requests |
 
@@ -127,6 +127,86 @@ PATCH may send only the fields to change.
 {"message":"Não é possível apagar uma categoria com equipamento associado."}
 ```
 (Deleting it would also delete its equipment and their reservations, because of the cascading foreign key.)
+
+---
+
+## Users (RF15)
+Administrador only. Passwords are never returned.
+
+| Method | URL | Who | Success | Errors |
+|---|---|---|---|---|
+| GET | `/users` | administrador | `200` | `401`, `403`, `422` |
+| GET | `/users/{id}` | administrador | `200` | `401`, `403`, `404` |
+| POST | `/users` | administrador | `201` | `401`, `403`, `422` |
+| PUT / PATCH | `/users/{id}` | administrador | `200` | `401`, `403`, `404`, `422` |
+| DELETE | `/users/{id}` | administrador | `204` | `401`, `403`, `404`, `409` |
+
+### Fields
+| Field | Rules |
+|---|---|
+| `username` | required, 3–50 characters, only letters, digits, `-` and `_` (no accents, no `@`), unique |
+| `email` | required, valid email, max 255, unique ignoring case (stored lowercased) |
+| `password` | required on create, min 8, must match `password_confirmation`; on update, only if changing it |
+| `role` | optional: `utilizador` (default), `gestor` or `administrador` |
+
+### `GET /users`
+Sorted by username, **paginated** (15 per page). Query parameters, all optional:
+
+| Parameter | Effect |
+|---|---|
+| `search` | username or email contains the text |
+| `role` | only this role (`utilizador`, `gestor`, `administrador`) |
+| `per_page` | 1–100 (default 15) |
+| `page` | page number |
+
+```json
+GET /users?per_page=2
+200
+{"data":[
+  {"user_id":3,"username":"admin","email":"admin@example.com","role":"administrador","created_at":"2026-12-07T00:41:25.000000Z"},
+  {"user_id":2,"username":"gestor","email":"gestor@example.com","role":"gestor","created_at":"2026-12-07T00:41:25.000000Z"}
+ ],
+ "links":{"first":"http://localhost:8000/api/users?per_page=2&page=1","last":"...&page=2","prev":null,"next":"...&page=2"},
+ "meta":{"current_page":1,"from":1,"last_page":2,"path":"http://localhost:8000/api/users","per_page":2,"to":2,"total":3,"links":[...]}}
+```
+
+### `GET /users/{id}`
+```json
+200
+{"data":{"user_id":2,"username":"gestor","email":"gestor@example.com","role":"gestor","created_at":"2026-12-07T00:41:25.000000Z"}}
+```
+
+### `POST /users`
+```json
+{"username":"rita","email":"Rita@Example.com","password":"segredo123","password_confirmation":"segredo123","role":"gestor"}
+```
+```json
+201
+{"data":{"user_id":4,"username":"rita","email":"rita@example.com","role":"gestor","created_at":"2026-12-07T01:11:21.000000Z"}}
+```
+Validation errors: `422`, e.g. `{"message":"The username has already been taken. (and 2 more errors)","errors":{"username":[...],"email":[...],"password":["The password field must be at least 8 characters."]}}`
+
+### `PUT|PATCH /users/{id}`
+PATCH may send only the fields to change. Changing the role (RF15):
+```json
+{"role":"utilizador"}
+```
+```json
+200
+{"data":{"user_id":4,"username":"rita","email":"rita@example.com","role":"utilizador","created_at":"..."}}
+```
+- Setting a new `password` **logs the user out of every API client** (all their tokens are revoked). When admins change their own password, the token used in that request stays valid.
+- Admins cannot take the `administrador` role away from their own account: `422` `{"errors":{"role":["Não pode retirar o papel de administrador à sua própria conta."]}}`
+
+### `DELETE /users/{id}`
+`204`, and the user's tokens are deleted. Otherwise `409`:
+```json
+{"message":"Não pode apagar a sua própria conta."}
+{"message":"Não é possível apagar um utilizador com reservas ou empréstimos registados."}
+```
+(Deleting a user with history would also delete their reservations and the loans they registered, because of the cascading foreign keys.)
+
+Together, the two self-protection rules mean there is always at least one administrador.
 
 ---
 
