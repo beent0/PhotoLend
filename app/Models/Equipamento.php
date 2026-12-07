@@ -7,11 +7,9 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/**
- * Minimal model (table, key, category relation) so Categoria can check
- * for equipment. Other relations and business rules: João.
- */
 #[Fillable(['category_id', 'serial_number', 'brand', 'model', 'state', 'description'])]
 class Equipamento extends Model
 {
@@ -28,5 +26,21 @@ class Equipamento extends Model
     public function categoria(): BelongsTo
     {
         return $this->belongsTo(Categoria::class, 'category_id', 'category_id');
+    }
+
+    /**
+     * @return BelongsToMany<Reserva, $this>
+     */
+    public function reservas(): BelongsToMany
+    {
+        return $this->belongsToMany(Reserva::class, 'reserva_equipamento', 'equipment_id', 'reservation_id', 'equipment_id', 'reservation_id')->withTimestamps();
+    }
+
+    /**
+     * @return HasMany<Manutencao, $this>
+     */
+    public function manutencoes(): HasMany
+    {
+        return $this->hasMany(Manutencao::class, 'equipment_id', 'equipment_id');
     }
 }

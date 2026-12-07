@@ -8,6 +8,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
@@ -52,6 +53,22 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->hasRole(Role::Administrador);
+    }
+
+    /**
+     * @return HasMany<Reserva, $this>
+     */
+    public function reservas(): HasMany
+    {
+        return $this->hasMany(Reserva::class, 'user_id', 'user_id');
+    }
+
+    /**
+     * @return HasMany<Emprestimo, $this>
+     */
+    public function emprestimosRegistados(): HasMany
+    {
+        return $this->hasMany(Emprestimo::class, 'manager_id', 'user_id');
     }
 
     /**
