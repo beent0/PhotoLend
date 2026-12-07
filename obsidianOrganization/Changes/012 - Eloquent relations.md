@@ -6,9 +6,9 @@ branch: feat/8-relations
 tags: [changelog, models]
 ---
 
-# 011 - Eloquent relations
+# 012 - Eloquent relations
 
-Back to [[TODO]] · Previous: [[010 - Eloquent models]]
+Back to [[TODO]] · Previous: [[011 - Web auth with Breeze]]
 
 ## Summary
 Eloquent relations between all models, with explicit keys. `User::canBeDeleted()` now uses relations instead of the query builder.
