@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 
 /**
  * RF13. Read: any authenticated user. Write: administrador (see routes/api.php).
@@ -25,8 +26,11 @@ class CategoriaController extends Controller
         $categorias = Categoria::query()
             ->withCount('equipamentos')
             ->when($request->string('search')->trim()->value(), fn ($query, string $search) => $query->where('category_name', 'like', "%{$search}%"))
-            ->orderBy('category_name')
-            ->get();
+            ->get()
+            // Sorted in PHP ignoring accents: SQLite puts "Áudio" after "Z".
+            // The list is small (a handful of categories), so this is cheap.
+            ->sortBy(fn (Categoria $categoria) => Str::lower(Str::ascii($categoria->category_name)))
+            ->values();
 
         return CategoriaResource::collection($categorias);
     }

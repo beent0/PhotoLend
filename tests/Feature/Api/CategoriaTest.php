@@ -42,6 +42,18 @@ class CategoriaTest extends TestCase
             ->assertJsonPath('data.1.equipment_count', 2);
     }
 
+    public function test_list_is_alphabetical_ignoring_accents(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        foreach (['Lentes', 'Áudio', 'iluminação', 'Câmaras'] as $name) {
+            Categoria::factory()->create(['category_name' => $name]);
+        }
+
+        $names = $this->getJson('/api/categorias')->assertOk()->json('data.*.category_name');
+
+        $this->assertSame(['Áudio', 'Câmaras', 'iluminação', 'Lentes'], $names);
+    }
+
     public function test_list_can_be_searched_by_name(): void
     {
         Sanctum::actingAs(User::factory()->create());
