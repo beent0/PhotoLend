@@ -116,9 +116,9 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 - [ ] CRUD `/api/emprestimos` (gestor) — pickup
 - [ ] CRUD `/api/devolucoes` (gestor) — return
 - [ ] CRUD `/api/manutencoes` (gestor)
-- [ ] `/api/users` (admin) + change role
+- [x] `/api/users` (admin) + change role ([[009 - Users API]])
 - [x] Rate limiting: 60 req/min per IP (RNF07)
-- [ ] API documentation for every endpoint (RNF13) — started in `docs/api.md` (auth + categorias); add each new resource
+- [ ] API documentation for every endpoint (RNF13) — started in `docs/api.md` (auth, categorias, users); add each new resource
 - [ ] Postman collection or feature tests for each endpoint
 
 ## Delivery PDF (11-12) — all
