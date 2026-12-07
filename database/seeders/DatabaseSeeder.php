@@ -15,8 +15,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
         // Demo accounts, one per role. Password for all: "password".
         User::factory()->create([
             'username' => 'testuser',
@@ -31,6 +29,12 @@ class DatabaseSeeder extends Seeder
             'email' => 'admin@example.com',
         ]);
 
-        $this->call(CategoriaSeeder::class);
+        // Several utilizadores for the sample reservations.
+        User::factory(4)->create();
+
+        $this->call([
+            CategoriaSeeder::class,
+            EquipamentoSeeder::class,
+        ]);
     }
 }
