@@ -27,11 +27,7 @@ class ModelsTest extends TestCase
 
     private function makeEmprestimo(): Emprestimo
     {
-        return Emprestimo::create([
-            'reservation_id' => $this->makeReserva()->reservation_id,
-            'manager_id' => User::factory()->gestor()->create()->user_id,
-            'picked_up_at' => '2026-12-10 09:30:00',
-        ]);
+        return Emprestimo::factory()->create(['picked_up_at' => '2026-12-10 09:30:00']);
     }
 
     public function test_reserva_is_saved_and_found_by_reservation_id(): void
