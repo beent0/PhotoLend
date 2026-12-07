@@ -5,6 +5,7 @@ namespace Tests\Feature\Api;
 use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -353,6 +354,53 @@ class UserTest extends TestCase
             ->assertJsonPath('message', 'Não pode apagar a sua própria conta.');
 
         $this->assertModelExists($admin);
+    }
+
+    /**
+     * Raw inserts: the Reserva/Emprestimo models and factories are not written yet.
+     */
+    private function createReserva(User $owner): int
+    {
+        return DB::table('reservas')->insertGetId([
+            'user_id' => $owner->user_id,
+            'start_date' => now()->addDay(),
+            'end_date' => now()->addDays(2),
+            'state' => 'aprovada',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    public function test_user_with_reservations_cannot_be_deleted(): void
+    {
+        $this->actingAsAdmin();
+        $user = User::factory()->create();
+        $this->createReserva($user);
+
+        $this->deleteJson("/api/users/{$user->user_id}")
+            ->assertConflict()
+            ->assertJsonPath('message', 'Não é possível apagar um utilizador com reservas ou empréstimos registados.');
+
+        $this->assertModelExists($user);
+        $this->assertDatabaseCount('reservas', 1);
+    }
+
+    public function test_gestor_who_registered_loans_cannot_be_deleted(): void
+    {
+        $this->actingAsAdmin();
+        $gestor = User::factory()->gestor()->create();
+        DB::table('emprestimos')->insert([
+            'reservation_id' => $this->createReserva(User::factory()->create()),
+            'manager_id' => $gestor->user_id,
+            'picked_up_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->deleteJson("/api/users/{$gestor->user_id}")->assertConflict();
+
+        $this->assertModelExists($gestor);
+        $this->assertDatabaseCount('emprestimos', 1);
     }
 
     public function test_admin_deletes_a_user(): void

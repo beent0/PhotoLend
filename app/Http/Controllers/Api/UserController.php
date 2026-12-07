@@ -73,6 +73,12 @@ class UserController extends Controller
             ], 409);
         }
 
+        if (! $user->canBeDeleted()) {
+            return response()->json([
+                'message' => 'Não é possível apagar um utilizador com reservas ou empréstimos registados.',
+            ], 409);
+        }
+
         $user->delete();
 
         return response()->noContent();
