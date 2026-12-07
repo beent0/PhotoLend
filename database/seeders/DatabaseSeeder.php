@@ -21,5 +21,7 @@ class DatabaseSeeder extends Seeder
             'username' => 'testuser',
             'email' => 'test@example.com',
         ]);
+
+        $this->call(CategoriaSeeder::class);
     }
 }
