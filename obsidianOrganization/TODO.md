@@ -5,7 +5,7 @@ tags: [todo]
 # PhotoLend — TODO (start to finish)
 
 Sources: teacher's assignment `Projeto_PW_2026_2027.pdf`, group report `PhotoLend _ JB MS YM.pdf` (RF = functional requirement, RN = business rule, RNF = non-functional requirement).
-Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], [[003 - Fix date columns]], [[004 - API base (Sanctum auth)]], [[005 - Role middleware]], [[006 - CI with GitHub Actions]], [[007 - Auth edge case tests]], [[008 - Categorias API]], [[009 - Users API]], [[010 - Eloquent models]]
+Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], [[003 - Fix date columns]], [[004 - API base (Sanctum auth)]], [[005 - Role middleware]], [[006 - CI with GitHub Actions]], [[007 - Auth edge case tests]], [[008 - Categorias API]], [[009 - Users API]], [[010 - Eloquent models]], [[011 - Web auth with Breeze]]
 
 ## Deadlines (2026; assignment PDF says 2025 by mistake)
 - P1 — Data layer (migrations, models, relations): 30-10-2026 ✅ delivered
@@ -87,7 +87,7 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 - [ ] Feature tests for RN01–RN07
 
 ## Manuel — Web interface
-- [ ] Install Laravel Breeze (Blade + Tailwind): register, login, logout (RF01)
+- [x] Install Laravel Breeze (Blade + Tailwind): register, login, logout (RF01) ([[011 - Web auth with Breeze]])
 - [ ] Shared layout + navigation that changes by role
 - [ ] Replace default `welcome.blade.php`
 - [ ] Catalogue: list, search by name/brand/category, show state (RF02, RF03)
