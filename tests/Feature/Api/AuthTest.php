@@ -136,4 +136,17 @@ class AuthTest extends TestCase
         // Another account from the same IP is not affected.
         $this->postJson('/api/login', ['login' => 'rui', 'password' => 'password'])->assertOk();
     }
+
+    public function test_request_61_in_a_minute_is_rejected(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        for ($i = 1; $i <= 60; $i++) {
+            $this->getJson('/api/me')->assertOk();
+        }
+
+        $this->getJson('/api/me')
+            ->assertTooManyRequests()
+            ->assertHeader('Retry-After');
+    }
 }
