@@ -1,5 +1,7 @@
 # PhotoLend
 
+[![CI](https://github.com/beent0/PhotoLend/actions/workflows/ci.yml/badge.svg)](https://github.com/beent0/PhotoLend/actions/workflows/ci.yml)
+
 Web app for lending photography and video equipment within an institution: catalogue, reservations, loans, returns and maintenance.
 
 Programação Web project, Universidade dos Açores. Authors: Manuel Santos, Yuri Moreira, João Bento.
@@ -50,8 +52,16 @@ User roles (`users.role`): `utilizador`, `gestor`, `administrador`.
 - `obsidianOrganization/TODO.md`: task list, split between the 3 members
 - `obsidianOrganization/Changes/`: one note per change to the code
 
+## Continuous integration
+GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and on every push to `master`:
+- **Tests**: PHP 8.4, `composer install`, `npm run build`, `php artisan test` (SQLite in memory)
+- **Code style**: `vendor/bin/pint --test`
+
+A red check on the PR means something is broken: fix it before merging. Run the same checks locally with `composer test` and `vendor/bin/pint --test` (or `vendor/bin/pint` to fix the style).
+
 ## Workflow
 1. Create a branch per task: `git switch -c feature/<name>`
 2. Commit your own work, so each member's contribution is visible
 3. Open a pull request into `master`; another member reviews it
-4. Add a note in `obsidianOrganization/Changes/` and tick the task in `TODO.md`
+4. Wait for the CI checks (tests + Pint) to pass before merging
+5. Add a note in `obsidianOrganization/Changes/` and tick the task in `TODO.md`
