@@ -35,6 +35,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             CategoriaSeeder::class,
             EquipamentoSeeder::class,
+            ReservaSeeder::class,
         ]);
     }
 }
