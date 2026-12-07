@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Devolucao;
 use App\Models\Emprestimo;
+use App\Models\Equipamento;
+use App\Models\Manutencao;
 use App\Models\Reserva;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -74,5 +76,31 @@ class ModelsTest extends TestCase
         $this->assertSame('bom', $found->final_state);
         $this->assertNull($found->observations);
         $this->assertInstanceOf(Carbon::class, $found->returned_at);
+    }
+
+    public function test_manutencao_is_saved_and_found_by_maintenance_id(): void
+    {
+        $manutencao = Manutencao::create([
+            'equipment_id' => Equipamento::factory()->create()->equipment_id,
+            'start_date' => '2026-12-14 10:00:00',
+            'motive' => 'Sensor cleaning',
+        ]);
+
+        $found = Manutencao::find($manutencao->maintenance_id);
+
+        $this->assertSame('manutencoes', $found->getTable());
+        $this->assertSame('Sensor cleaning', $found->motive);
+        $this->assertInstanceOf(Carbon::class, $found->start_date);
+    }
+
+    public function test_manutencao_end_date_may_be_null(): void
+    {
+        $manutencao = Manutencao::create([
+            'equipment_id' => Equipamento::factory()->create()->equipment_id,
+            'start_date' => '2026-12-14 10:00:00',
+            'motive' => 'Lens repair',
+        ]);
+
+        $this->assertNull($manutencao->fresh()->end_date);
     }
 }
