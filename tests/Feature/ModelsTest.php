@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Devolucao;
 use App\Models\Emprestimo;
 use App\Models\Reserva;
 use App\Models\User;
@@ -19,6 +20,15 @@ class ModelsTest extends TestCase
             'user_id' => User::factory()->create()->user_id,
             'start_date' => '2026-12-10 09:00:00',
             'end_date' => '2026-12-12 18:00:00',
+        ]);
+    }
+
+    private function makeEmprestimo(): Emprestimo
+    {
+        return Emprestimo::create([
+            'reservation_id' => $this->makeReserva()->reservation_id,
+            'manager_id' => User::factory()->gestor()->create()->user_id,
+            'picked_up_at' => '2026-12-10 09:30:00',
         ]);
     }
 
@@ -41,16 +51,28 @@ class ModelsTest extends TestCase
 
     public function test_emprestimo_is_saved_and_found_by_loan_id(): void
     {
-        $emprestimo = Emprestimo::create([
-            'reservation_id' => $this->makeReserva()->reservation_id,
-            'manager_id' => User::factory()->gestor()->create()->user_id,
-            'picked_up_at' => '2026-12-10 09:30:00',
-        ]);
+        $emprestimo = $this->makeEmprestimo();
 
         $found = Emprestimo::find($emprestimo->loan_id);
 
         $this->assertSame('emprestimos', $found->getTable());
         $this->assertInstanceOf(Carbon::class, $found->picked_up_at);
         $this->assertSame('2026-12-10 09:30:00', $found->picked_up_at->format('Y-m-d H:i:s'));
+    }
+
+    public function test_devolucao_is_saved_and_found_by_return_id(): void
+    {
+        $devolucao = Devolucao::create([
+            'loan_id' => $this->makeEmprestimo()->loan_id,
+            'returned_at' => '2026-12-12 17:00:00',
+            'final_state' => 'bom',
+        ]);
+
+        $found = Devolucao::find($devolucao->return_id);
+
+        $this->assertSame('devolucoes', $found->getTable());
+        $this->assertSame('bom', $found->final_state);
+        $this->assertNull($found->observations);
+        $this->assertInstanceOf(Carbon::class, $found->returned_at);
     }
 }
