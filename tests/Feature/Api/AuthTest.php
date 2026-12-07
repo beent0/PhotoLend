@@ -149,4 +149,14 @@ class AuthTest extends TestCase
             ->assertTooManyRequests()
             ->assertHeader('Retry-After');
     }
+
+    public function test_invalid_tokens_are_rejected(): void
+    {
+        $user = User::factory()->create();
+        $realId = $user->createToken('real')->accessToken->id;
+
+        $this->withToken('abc123')->getJson('/api/me')->assertUnauthorized();               // not id|secret
+        $this->withToken("{$realId}|segredoerrado")->getJson('/api/me')->assertUnauthorized(); // real id, wrong secret
+        $this->withToken('999|qualquercoisa')->getJson('/api/me')->assertUnauthorized();      // id does not exist
+    }
 }
