@@ -64,8 +64,15 @@ class UserController extends Controller
         return new UserResource($user);
     }
 
-    public function destroy(User $user): Response
+    public function destroy(Request $request, User $user): Response|JsonResponse
     {
+        // Same reason as the role rule in UpdateUserRequest: never lock the admins out.
+        if ($request->user()->is($user)) {
+            return response()->json([
+                'message' => 'Não pode apagar a sua própria conta.',
+            ], 409);
+        }
+
         $user->delete();
 
         return response()->noContent();

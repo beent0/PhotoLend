@@ -311,7 +311,49 @@ class UserTest extends TestCase
         $this->assertTrue(Hash::check('nova-pass-1', $user->refresh()->password));
     }
 
+    public function test_admin_cannot_demote_themselves(): void
+    {
+        $admin = $this->actingAsAdmin();
+
+        $this->patchJson("/api/users/{$admin->user_id}", ['role' => 'utilizador'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('role');
+
+        $this->assertSame(Role::Administrador, $admin->refresh()->role);
+    }
+
+    public function test_admin_can_edit_their_own_account_keeping_the_role(): void
+    {
+        $admin = $this->actingAsAdmin();
+
+        $this->patchJson("/api/users/{$admin->user_id}", ['email' => 'novo@example.com', 'role' => 'administrador'])
+            ->assertOk()
+            ->assertJsonPath('data.email', 'novo@example.com')
+            ->assertJsonPath('data.role', 'administrador');
+    }
+
+    public function test_admin_can_demote_another_admin(): void
+    {
+        $this->actingAsAdmin();
+        $other = User::factory()->administrador()->create();
+
+        $this->patchJson("/api/users/{$other->user_id}", ['role' => 'gestor'])
+            ->assertOk()
+            ->assertJsonPath('data.role', 'gestor');
+    }
+
     // ---- Delete ----
+
+    public function test_admin_cannot_delete_themselves(): void
+    {
+        $admin = $this->actingAsAdmin();
+
+        $this->deleteJson("/api/users/{$admin->user_id}")
+            ->assertConflict()
+            ->assertJsonPath('message', 'Não pode apagar a sua própria conta.');
+
+        $this->assertModelExists($admin);
+    }
 
     public function test_admin_deletes_a_user(): void
     {
