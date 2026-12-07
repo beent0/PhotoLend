@@ -68,7 +68,7 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 
 ### Factories & seeders (RNF02)
 - [x] Fix `UserFactory` and `DatabaseSeeder` (`name` → `username`, add `role`) ([[004 - API base (Sanctum auth)]])
-- [ ] Factories for every model
+- [x] Factories for every model ([[012 - Factories]])
 - [ ] Seeder: 1 admin, 1 gestor, several utilizadores, categories (câmaras, lentes, iluminação, áudio), equipment, sample reservations/loans/returns/maintenance
 
 ### Roles (RNF04)
