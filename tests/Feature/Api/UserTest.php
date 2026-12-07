@@ -3,9 +3,10 @@
 namespace Tests\Feature\Api;
 
 use App\Enums\Role;
+use App\Models\Emprestimo;
+use App\Models\Reserva;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -409,26 +410,11 @@ class UserTest extends TestCase
         $this->assertModelExists($admin);
     }
 
-    /**
-     * Raw inserts: the Reserva/Emprestimo models and factories are not written yet.
-     */
-    private function createReserva(User $owner): int
-    {
-        return DB::table('reservas')->insertGetId([
-            'user_id' => $owner->user_id,
-            'start_date' => now()->addDay(),
-            'end_date' => now()->addDays(2),
-            'state' => 'aprovada',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-    }
-
     public function test_user_with_reservations_cannot_be_deleted(): void
     {
         $this->actingAsAdmin();
         $user = User::factory()->create();
-        $this->createReserva($user);
+        Reserva::factory()->aprovada()->create(['user_id' => $user->user_id]);
 
         $this->deleteJson("/api/users/{$user->user_id}")
             ->assertConflict()
@@ -442,12 +428,9 @@ class UserTest extends TestCase
     {
         $this->actingAsAdmin();
         $gestor = User::factory()->gestor()->create();
-        DB::table('emprestimos')->insert([
-            'reservation_id' => $this->createReserva(User::factory()->create()),
+        Emprestimo::factory()->create([
+            'reservation_id' => Reserva::factory()->aprovada()->create()->reservation_id,
             'manager_id' => $gestor->user_id,
-            'picked_up_at' => now(),
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
 
         $this->deleteJson("/api/users/{$gestor->user_id}")->assertConflict();
