@@ -5,7 +5,7 @@ tags: [todo]
 # PhotoLend — TODO (start to finish)
 
 Sources: teacher's assignment `Projeto_PW_2026_2027.pdf`, group report `PhotoLend _ JB MS YM.pdf` (RF = functional requirement, RN = business rule, RNF = non-functional requirement).
-Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], [[003 - Fix date columns]], [[004 - API base (Sanctum auth)]], [[005 - Role middleware]], [[006 - CI with GitHub Actions]], [[007 - Auth edge case tests]]
+Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], [[003 - Fix date columns]], [[004 - API base (Sanctum auth)]], [[005 - Role middleware]], [[006 - CI with GitHub Actions]], [[007 - Auth edge case tests]], [[008 - Categorias API]]
 
 ## Deadlines (2026; assignment PDF says 2025 by mistake)
 - P1 — Data layer (migrations, models, relations): 30-10-2026 ✅ delivered
@@ -56,7 +56,7 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 
 ### Models
 - [x] Fix `User`: `$primaryKey = 'user_id'`, fillable `username`/`role`, password `hashed` cast (RNF08) ([[004 - API base (Sanctum auth)]])
-- [ ] Models with custom `$table` and `$primaryKey`: `Categoria`, `Equipamento`, `Reserva`, `Emprestimo`, `Devolucao`, `Manutencao`
+- [ ] Models with custom `$table` and `$primaryKey`: `Categoria`, `Equipamento`, `Reserva`, `Emprestimo`, `Devolucao`, `Manutencao` — `Categoria` done, `Equipamento` minimal ([[008 - Categorias API]])
 - [ ] Relations:
   - [ ] `User` hasMany `Reserva`
   - [ ] `Categoria` hasMany `Equipamento`
@@ -110,7 +110,7 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 - [x] `php artisan install:api` (Sanctum + `routes/api.php`) ([[004 - API base (Sanctum auth)]])
 - [x] Login endpoint returning a token; all other routes behind `auth:sanctum` + role middleware (RNF04)
 - [ ] API Resources (JSON format) for every model
-- [ ] CRUD `/api/categorias` (admin write)
+- [x] CRUD `/api/categorias` (admin write) ([[008 - Categorias API]])
 - [ ] CRUD `/api/equipamentos` (admin write, everyone read, search filters)
 - [ ] CRUD `/api/reservas` (user own, gestor all) + approve/refuse/cancel
 - [ ] CRUD `/api/emprestimos` (gestor) — pickup
@@ -118,7 +118,7 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 - [ ] CRUD `/api/manutencoes` (gestor)
 - [ ] `/api/users` (admin) + change role
 - [x] Rate limiting: 60 req/min per IP (RNF07)
-- [ ] API documentation for every endpoint (RNF13) — e.g. Scribe, or a markdown table
+- [ ] API documentation for every endpoint (RNF13) — started in `docs/api.md` (auth + categorias); add each new resource
 - [ ] Postman collection or feature tests for each endpoint
 
 ## Delivery PDF (11-12) — all
