@@ -104,4 +104,59 @@ class AuthTest extends TestCase
 
         $this->getJson('/api/me')->assertHeader('X-RateLimit-Limit', '60');
     }
+
+    public function test_logout_only_revokes_the_token_used(): void
+    {
+        User::factory()->create(['username' => 'ana']);
+        $credentials = ['login' => 'ana', 'password' => 'password'];
+
+        $postman = $this->postJson('/api/login', $credentials + ['device_name' => 'postman'])->json('token');
+        $telemovel = $this->postJson('/api/login', $credentials + ['device_name' => 'telemovel'])->json('token');
+
+        $this->withToken($postman)->postJson('/api/logout')->assertNoContent();
+
+        // The token id is the part before the "|".
+        $this->assertDatabaseMissing('personal_access_tokens', ['id' => (int) strtok($postman, '|')]);
+        $this->assertDatabaseHas('personal_access_tokens', ['id' => (int) strtok($telemovel, '|'), 'name' => 'telemovel']);
+    }
+
+    public function test_login_throttle_is_per_account_not_per_ip(): void
+    {
+        User::factory()->create(['username' => 'ana']);
+        User::factory()->create(['username' => 'rui']);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/login', ['login' => 'ana', 'password' => 'wrong'])->assertUnprocessable();
+        }
+
+        // Same account: blocked, also with different capitalisation.
+        $this->postJson('/api/login', ['login' => 'ana', 'password' => 'password'])->assertTooManyRequests();
+        $this->postJson('/api/login', ['login' => 'Ana', 'password' => 'password'])->assertTooManyRequests();
+
+        // Another account from the same IP is not affected.
+        $this->postJson('/api/login', ['login' => 'rui', 'password' => 'password'])->assertOk();
+    }
+
+    public function test_request_61_in_a_minute_is_rejected(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        for ($i = 1; $i <= 60; $i++) {
+            $this->getJson('/api/me')->assertOk();
+        }
+
+        $this->getJson('/api/me')
+            ->assertTooManyRequests()
+            ->assertHeader('Retry-After');
+    }
+
+    public function test_invalid_tokens_are_rejected(): void
+    {
+        $user = User::factory()->create();
+        $realId = $user->createToken('real')->accessToken->id;
+
+        $this->withToken('abc123')->getJson('/api/me')->assertUnauthorized();               // not id|secret
+        $this->withToken("{$realId}|segredoerrado")->getJson('/api/me')->assertUnauthorized(); // real id, wrong secret
+        $this->withToken('999|qualquercoisa')->getJson('/api/me')->assertUnauthorized();      // id does not exist
+    }
 }
