@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Emprestimo;
 use App\Models\Reserva;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -36,5 +37,20 @@ class ModelsTest extends TestCase
     public function test_reserva_state_defaults_to_pendente(): void
     {
         $this->assertSame('pendente', $this->makeReserva()->fresh()->state);
+    }
+
+    public function test_emprestimo_is_saved_and_found_by_loan_id(): void
+    {
+        $emprestimo = Emprestimo::create([
+            'reservation_id' => $this->makeReserva()->reservation_id,
+            'manager_id' => User::factory()->gestor()->create()->user_id,
+            'picked_up_at' => '2026-12-10 09:30:00',
+        ]);
+
+        $found = Emprestimo::find($emprestimo->loan_id);
+
+        $this->assertSame('emprestimos', $found->getTable());
+        $this->assertInstanceOf(Carbon::class, $found->picked_up_at);
+        $this->assertSame('2026-12-10 09:30:00', $found->picked_up_at->format('Y-m-d H:i:s'));
     }
 }
