@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,6 +31,18 @@ class Reserva extends Model
             'start_date' => 'datetime',
             'end_date' => 'datetime',
         ];
+    }
+
+    /**
+     * RF07: reservations still to happen or in progress (pending or approved, not ended, not returned).
+     *
+     * @param  Builder<Reserva>  $query
+     */
+    public function scopeActive(Builder $query): void
+    {
+        $query->whereIn('state', ['pendente', 'aprovada'])
+            ->where('end_date', '>=', now())
+            ->doesntHave('emprestimo.devolucao');
     }
 
     /**
