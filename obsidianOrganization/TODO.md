@@ -52,7 +52,7 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 ### Database
 - [x] Migrations for all entities ([[002 - Migrations from domain model]]) (RNF02)
 - [x] Fix date columns ([[003 - Fix date columns]])
-- [ ] Switch `.env.example` to MySQL and run `php artisan migrate:fresh` (RNF01)
+- [x] Switch `.env.example` to MySQL and run `php artisan migrate:fresh` (RNF01) ([[017 - MySQL as default database]])
 
 ### Models
 - [x] Fix `User`: `$primaryKey = 'user_id'`, fillable `username`/`email`/`password` (`role` guarded, see [[016 - User role guard and defaults]]), password `hashed` cast (RNF08) ([[004 - API base (Sanctum auth)]])
