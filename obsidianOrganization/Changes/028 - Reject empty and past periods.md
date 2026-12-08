@@ -28,3 +28,4 @@ A reservation or maintenance whose end equals its start is now rejected (the per
 - The past check compares with the start of the current minute, so a form submitted "now" passes.
 - Maintenance may start in the past: it records repairs already underway.
 - Pickup outside the reservation window is left to the group.
+- The migration uses `DROP CONSTRAINT`, not `DROP CHECK`: XAMPP ships MariaDB 10.4, which has no `DROP CHECK`; MySQL 8.0.19+ accepts both. Tested `up`, `down` and the full suite on MariaDB 10.4.32.

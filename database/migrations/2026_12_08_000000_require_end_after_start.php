@@ -12,9 +12,9 @@ return new class extends Migration
     {
         // periods are [start, end): equal dates are empty. shortcut: MySQL only (SQLite cannot alter CHECK), app validation still required
         if (DB::getDriverName() === 'mysql') {
-            DB::statement('ALTER TABLE reservas DROP CHECK chk_reservas_dates');
+            DB::statement('ALTER TABLE reservas DROP CONSTRAINT chk_reservas_dates');
             DB::statement('ALTER TABLE reservas ADD CONSTRAINT chk_reservas_dates CHECK (end_date > start_date)');
-            DB::statement('ALTER TABLE manutencoes DROP CHECK chk_manutencoes_dates');
+            DB::statement('ALTER TABLE manutencoes DROP CONSTRAINT chk_manutencoes_dates');
             DB::statement('ALTER TABLE manutencoes ADD CONSTRAINT chk_manutencoes_dates CHECK (end_date IS NULL OR end_date > start_date)');
         }
     }
@@ -25,9 +25,9 @@ return new class extends Migration
     public function down(): void
     {
         if (DB::getDriverName() === 'mysql') {
-            DB::statement('ALTER TABLE reservas DROP CHECK chk_reservas_dates');
+            DB::statement('ALTER TABLE reservas DROP CONSTRAINT chk_reservas_dates');
             DB::statement('ALTER TABLE reservas ADD CONSTRAINT chk_reservas_dates CHECK (end_date >= start_date)');
-            DB::statement('ALTER TABLE manutencoes DROP CHECK chk_manutencoes_dates');
+            DB::statement('ALTER TABLE manutencoes DROP CONSTRAINT chk_manutencoes_dates');
             DB::statement('ALTER TABLE manutencoes ADD CONSTRAINT chk_manutencoes_dates CHECK (end_date IS NULL OR end_date >= start_date)');
         }
     }
