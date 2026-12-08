@@ -10,7 +10,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 #[Fillable(['category_id', 'serial_number', 'brand', 'model', 'state', 'description'])]
 class Equipamento extends Model
@@ -85,6 +88,40 @@ class Equipamento extends Model
 
         // manutenção no período
         return ! $this->hasMaintenanceBetween($start, $end);
+    }
+
+    /**
+     * RF11: schedule maintenance; no $end means open-ended. Starts now => equipment goes to `manutencao`.
+     */
+    public function startMaintenance(string $motive, $start, $end = null): Manutencao
+    {
+        $start = Carbon::parse($start);
+        $end = $end === null ? null : Carbon::parse($end);
+
+        // data de fim anterior à de início
+        if ($end !== null && $end->lt($start)) {
+            throw ValidationException::withMessages(['end_date' => 'A data de fim não pode ser anterior à data de início.']);
+        }
+
+        // reserva aprovada no período da manutenção (sem fim = para sempre)
+        if ($this->hasApprovedReservationBetween($start, $end ?? Carbon::parse('9999-12-31'))) {
+            throw ValidationException::withMessages(['start_date' => 'O equipamento tem reservas aprovadas nesse período.']);
+        }
+
+        return DB::transaction(function () use ($motive, $start, $end) {
+            $manutencao = $this->manutencoes()->create([
+                'start_date' => $start,
+                'end_date' => $end,
+                'motive' => $motive,
+            ]);
+
+            // manutenção já em curso
+            if ($start->lte(now())) {
+                $this->update(['state' => 'manutencao']);
+            }
+
+            return $manutencao;
+        });
     }
 
     /**

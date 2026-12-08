@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class Emprestimo extends Model
 {
@@ -47,6 +49,45 @@ class Emprestimo extends Model
     public function scopeOverdue(Builder $query): void
     {
         $query->ongoing()->whereHas('reserva', fn (Builder $q) => $q->where('end_date', '<', now()));
+    }
+
+    /**
+     * RN05/RN06: register the return, freeing the equipment or sending it to maintenance if damaged.
+     */
+    public function registerReturn(string $finalState, ?string $observations = null): Devolucao
+    {
+        // estado final inválido
+        if (! in_array($finalState, ['bom', 'danificado', 'incompleto'], true)) {
+            throw ValidationException::withMessages(['final_state' => 'O estado final tem de ser bom, danificado ou incompleto.']);
+        }
+
+        // empréstimo já devolvido
+        if ($this->devolucao()->exists()) {
+            throw ValidationException::withMessages(['state' => 'Este empréstimo já foi devolvido.']);
+        }
+
+        return DB::transaction(function () use ($finalState, $observations) {
+            $devolucao = $this->devolucao()->create([
+                'returned_at' => now(),
+                'final_state' => $finalState,
+                'observations' => $observations,
+            ]);
+
+            $equipamentos = $this->reserva->equipamentos;
+            $equipamentos->each->update(['state' => $finalState === 'danificado' ? 'manutencao' : 'disponivel']);
+
+            if ($finalState === 'danificado') {
+                foreach ($equipamentos as $equipamento) {
+                    $equipamento->manutencoes()->create([
+                        'start_date' => now(),
+                        'end_date' => null,
+                        'motive' => 'Reparação após devolução danificada.',
+                    ]);
+                }
+            }
+
+            return $devolucao;
+        });
     }
 
     /**

@@ -5,7 +5,7 @@ tags: [todo]
 # PhotoLend — TODO (start to finish)
 
 Sources: teacher's assignment `Projeto_PW_2026_2027.pdf`, group report `PhotoLend _ JB MS YM.pdf` (RF = functional requirement, RN = business rule, RNF = non-functional requirement).
-Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], [[003 - Fix date columns]], [[004 - API base (Sanctum auth)]], [[005 - Role middleware]], [[006 - CI with GitHub Actions]], [[007 - Auth edge case tests]], [[008 - Categorias API]], [[009 - Users API]], [[010 - Eloquent models]], [[011 - Web auth with Breeze]], [[012 - Eloquent relations]], [[013 - Factories]], [[014 - Seed sample data]], [[015 - Layout and navigation by role]], [[016 - User role guard and defaults]], [[017 - MySQL as default database]], [[018 - Overdue loans scope]], [[019 - Dashboard queries]], [[020 - Availability check]]
+Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], [[003 - Fix date columns]], [[004 - API base (Sanctum auth)]], [[005 - Role middleware]], [[006 - CI with GitHub Actions]], [[007 - Auth edge case tests]], [[008 - Categorias API]], [[009 - Users API]], [[010 - Eloquent models]], [[011 - Web auth with Breeze]], [[012 - Eloquent relations]], [[013 - Factories]], [[014 - Seed sample data]], [[015 - Layout and navigation by role]], [[016 - User role guard and defaults]], [[017 - MySQL as default database]], [[018 - Overdue loans scope]], [[019 - Dashboard queries]], [[020 - Availability check]], [[021 - Create reservation]], [[022 - Approve and refuse reservation]], [[023 - Cancel reservation]], [[024 - Pickup creates loan]], [[025 - Register return]], [[026 - Maintenance makes equipment unavailable]]
 
 ## Deadlines (2026; assignment PDF says 2025 by mistake)
 - P1 — Data layer (migrations, models, relations): 30-10-2026 ✅ delivered
@@ -76,12 +76,12 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 
 ### Business rules (called by Web and API)
 - [x] `Equipamento::isAvailable($start, $end)`: no approved reservation (RN01) or maintenance (RN02) overlapping ([[020 - Availability check]])
-- [ ] Create reservation: end ≥ start (RN03), at least 1 equipment, all available
-- [ ] Approve / refuse reservation: re-check RN01 on approve (RF08)
-- [ ] Cancel reservation if not picked up (RF05)
-- [ ] Pickup: only `aprovada`, max 1 loan per reservation (RF09, RN04)
-- [ ] Return: equipment → `disponivel`, or `manutencao` if `danificado` (RF10, RN05, RN06)
-- [ ] Maintenance makes equipment unavailable in its period (RF11)
+- [x] Create reservation: end ≥ start (RN03), at least 1 equipment, all available ([[021 - Create reservation]])
+- [x] Approve / refuse reservation: re-check RN01 on approve (RF08) ([[022 - Approve and refuse reservation]])
+- [x] Cancel reservation if not picked up (RF05) ([[023 - Cancel reservation]])
+- [x] Pickup: only `aprovada`, max 1 loan per reservation (RF09, RN04) ([[024 - Pickup creates loan]])
+- [x] Return: equipment → `disponivel`, or `manutencao` if `danificado` (RF10, RN05, RN06) ([[025 - Register return]])
+- [x] Maintenance makes equipment unavailable in its period (RF11) ([[026 - Maintenance makes equipment unavailable]])
 - [x] Overdue scope: `reservas.end_date < now()` and no return (RN07) ([[018 - Overdue loans scope]])
 - [x] Dashboard queries: equipment by state, ongoing loans, overdue, reservations per user (RF07, RF12) ([[019 - Dashboard queries]])
 - [ ] Feature tests for RN01–RN07

@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class Reserva extends Model
 {
@@ -43,6 +46,130 @@ class Reserva extends Model
         $query->whereIn('state', ['pendente', 'aprovada'])
             ->where('end_date', '>=', now())
             ->doesntHave('emprestimo.devolucao');
+    }
+
+    /**
+     * RN03 + RN01/RN02: create a pending reservation for the given equipment.
+     *
+     * @param  array<int, int>  $equipmentIds
+     */
+    public static function book(User $user, array $equipmentIds, $start, $end, ?string $observations = null): Reserva
+    {
+        $start = Carbon::parse($start);
+        $end = Carbon::parse($end);
+
+        // data de fim anterior à de início
+        if ($end->lt($start)) {
+            throw ValidationException::withMessages(['end_date' => 'A data de fim não pode ser anterior à data de início.']);
+        }
+
+        // sem equipamentos
+        if (count($equipmentIds) === 0) {
+            throw ValidationException::withMessages(['equipamentos' => 'Selecione pelo menos um equipamento.']);
+        }
+
+        // equipamentos inexistentes
+        $equipamentos = Equipamento::whereIn('equipment_id', $equipmentIds)->get();
+        if ($equipamentos->count() !== count(array_unique($equipmentIds))) {
+            throw ValidationException::withMessages(['equipamentos' => 'Equipamento inexistente.']);
+        }
+
+        // equipamento indisponível no período
+        foreach ($equipamentos as $equipamento) {
+            if (! $equipamento->isAvailable($start, $end)) {
+                throw ValidationException::withMessages(['equipamentos' => "O equipamento {$equipamento->brand} {$equipamento->model} ({$equipamento->serial_number}) não está disponível nesse período."]);
+            }
+        }
+
+        return DB::transaction(function () use ($user, $equipamentos, $start, $end, $observations) {
+            $reserva = static::create([
+                'user_id' => $user->user_id,
+                'start_date' => $start,
+                'end_date' => $end,
+                'state' => 'pendente',
+                'observations' => $observations,
+            ]);
+            $reserva->equipamentos()->attach($equipamentos->modelKeys());
+
+            return $reserva;
+        });
+    }
+
+    /**
+     * RF08: approve a pending reservation, re-checking RN01/RN02 for every equipment.
+     */
+    public function approve(): void
+    {
+        // só reservas pendentes
+        if ($this->state !== 'pendente') {
+            throw ValidationException::withMessages(['state' => 'Só é possível aprovar reservas pendentes.']);
+        }
+
+        // equipamento ficou indisponível entretanto
+        foreach ($this->equipamentos as $equipamento) {
+            if (! $equipamento->isAvailable($this->start_date, $this->end_date)) {
+                throw ValidationException::withMessages(['equipamentos' => "O equipamento {$equipamento->brand} {$equipamento->model} ({$equipamento->serial_number}) não está disponível nesse período."]);
+            }
+        }
+
+        $this->update(['state' => 'aprovada']);
+    }
+
+    /**
+     * RF08: refuse a pending reservation.
+     */
+    public function refuse(): void
+    {
+        // só reservas pendentes
+        if ($this->state !== 'pendente') {
+            throw ValidationException::withMessages(['state' => 'Só é possível recusar reservas pendentes.']);
+        }
+
+        $this->update(['state' => 'recusada']);
+    }
+
+    /**
+     * RF05: cancel a pending or approved reservation that was not picked up yet.
+     */
+    public function cancel(): void
+    {
+        // só reservas pendentes ou aprovadas
+        if (! in_array($this->state, ['pendente', 'aprovada'], true)) {
+            throw ValidationException::withMessages(['state' => 'Só é possível cancelar reservas pendentes ou aprovadas.']);
+        }
+
+        // equipamento já foi levantado
+        if ($this->emprestimo()->exists()) {
+            throw ValidationException::withMessages(['state' => 'Não é possível cancelar uma reserva já levantada.']);
+        }
+
+        $this->update(['state' => 'cancelada']);
+    }
+
+    /**
+     * RN04: pick up an approved reservation, creating the loan and marking the equipment as lent.
+     */
+    public function pickUp(User $gestor): Emprestimo
+    {
+        // só reservas aprovadas
+        if ($this->state !== 'aprovada') {
+            throw ValidationException::withMessages(['state' => 'Só é possível levantar reservas aprovadas.']);
+        }
+
+        // reserva já levantada
+        if ($this->emprestimo()->exists()) {
+            throw ValidationException::withMessages(['state' => 'Esta reserva já foi levantada.']);
+        }
+
+        return DB::transaction(function () use ($gestor) {
+            $emprestimo = $this->emprestimo()->create([
+                'manager_id' => $gestor->user_id,
+                'picked_up_at' => now(),
+            ]);
+            $this->equipamentos()->update(['state' => 'emprestado']);
+
+            return $emprestimo;
+        });
     }
 
     /**
