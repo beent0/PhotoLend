@@ -81,6 +81,15 @@ class BusinessRulesTest extends TestCase
 
         // a CHECK constraint só existe em MySQL; nos outros drivers só a validação do modelo é testada
         if (DB::getDriverName() === 'mysql') {
+            $this->assertThrows(fn () => DB::table('reservas')->insert([
+                'user_id' => $user->user_id,
+                'start_date' => now()->addDays(2),
+                'end_date' => now()->addDays(2),
+                'state' => 'pendente',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]), QueryException::class);
+
             $this->expectException(QueryException::class);
 
             DB::table('reservas')->insert([
@@ -160,9 +169,10 @@ class BusinessRulesTest extends TestCase
     {
         $equipamento = Equipamento::factory()->create();
         $gestor = User::factory()->gestor()->create();
-        $reserva = Reserva::book(User::factory()->create(), [$equipamento->equipment_id], now()->subDays(5), now()->subDay());
+        $reserva = Reserva::book(User::factory()->create(), [$equipamento->equipment_id], now()->addDay(), now()->addDays(2));
         $reserva->approve();
         $emprestimo = $reserva->pickUp($gestor);
+        $this->travel(3)->days();
 
         $this->assertTrue(Emprestimo::overdue()->whereKey($emprestimo->getKey())->exists());
 

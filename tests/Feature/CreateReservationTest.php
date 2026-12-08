@@ -43,7 +43,31 @@ class CreateReservationTest extends TestCase
         $equipamento = Equipamento::factory()->create();
         $dia = now()->addDay();
 
-        $reserva = Reserva::book(User::factory()->create(), [$equipamento->equipment_id], $dia, $dia);
+        $reserva = Reserva::book(User::factory()->create(), [$equipamento->equipment_id], $dia, $dia->copy()->addHours(2));
+
+        $this->assertSame('pendente', $reserva->state);
+    }
+
+    public function test_end_equal_to_start_is_rejected(): void
+    {
+        $equipamento = Equipamento::factory()->create();
+        $dia = now()->addDay();
+
+        $this->assertRejected('end_date', fn () => Reserva::book(User::factory()->create(), [$equipamento->equipment_id], $dia, $dia));
+    }
+
+    public function test_start_in_the_past_is_rejected(): void
+    {
+        $equipamento = Equipamento::factory()->create();
+
+        $this->assertRejected('start_date', fn () => Reserva::book(User::factory()->create(), [$equipamento->equipment_id], now()->subHour(), now()->addDay()));
+    }
+
+    public function test_start_now_is_allowed(): void
+    {
+        $equipamento = Equipamento::factory()->create();
+
+        $reserva = Reserva::book(User::factory()->create(), [$equipamento->equipment_id], now(), now()->addDay());
 
         $this->assertSame('pendente', $reserva->state);
     }

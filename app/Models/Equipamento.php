@@ -98,9 +98,9 @@ class Equipamento extends Model
         $start = Carbon::parse($start);
         $end = $end === null ? null : Carbon::parse($end);
 
-        // data de fim anterior à de início
-        if ($end !== null && $end->lt($start)) {
-            throw ValidationException::withMessages(['end_date' => 'A data de fim não pode ser anterior à data de início.']);
+        // data de fim não posterior à de início
+        if ($end !== null && $end->lte($start)) {
+            throw ValidationException::withMessages(['end_date' => 'A data de fim tem de ser posterior à data de início.']);
         }
 
         // reserva aprovada no período da manutenção (sem fim = para sempre)
