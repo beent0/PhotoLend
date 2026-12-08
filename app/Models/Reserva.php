@@ -96,6 +96,39 @@ class Reserva extends Model
     }
 
     /**
+     * RF08: approve a pending reservation, re-checking RN01/RN02 for every equipment.
+     */
+    public function approve(): void
+    {
+        // só reservas pendentes
+        if ($this->state !== 'pendente') {
+            throw ValidationException::withMessages(['state' => 'Só é possível aprovar reservas pendentes.']);
+        }
+
+        // equipamento ficou indisponível entretanto
+        foreach ($this->equipamentos as $equipamento) {
+            if (! $equipamento->isAvailable($this->start_date, $this->end_date)) {
+                throw ValidationException::withMessages(['equipamentos' => "O equipamento {$equipamento->brand} {$equipamento->model} ({$equipamento->serial_number}) não está disponível nesse período."]);
+            }
+        }
+
+        $this->update(['state' => 'aprovada']);
+    }
+
+    /**
+     * RF08: refuse a pending reservation.
+     */
+    public function refuse(): void
+    {
+        // só reservas pendentes
+        if ($this->state !== 'pendente') {
+            throw ValidationException::withMessages(['state' => 'Só é possível recusar reservas pendentes.']);
+        }
+
+        $this->update(['state' => 'recusada']);
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
