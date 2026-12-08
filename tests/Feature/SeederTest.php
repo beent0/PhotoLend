@@ -57,9 +57,7 @@ class SeederTest extends TestCase
 
     public function test_there_is_exactly_one_overdue_loan(): void
     {
-        $overdue = Emprestimo::doesntHave('devolucao')
-            ->whereHas('reserva', fn ($q) => $q->where('end_date', '<', now()))
-            ->count();
+        $overdue = Emprestimo::overdue()->count();
 
         $this->assertSame(1, $overdue);
     }
