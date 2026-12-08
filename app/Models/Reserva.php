@@ -129,6 +129,24 @@ class Reserva extends Model
     }
 
     /**
+     * RF05: cancel a pending or approved reservation that was not picked up yet.
+     */
+    public function cancel(): void
+    {
+        // só reservas pendentes ou aprovadas
+        if (! in_array($this->state, ['pendente', 'aprovada'], true)) {
+            throw ValidationException::withMessages(['state' => 'Só é possível cancelar reservas pendentes ou aprovadas.']);
+        }
+
+        // equipamento já foi levantado
+        if ($this->emprestimo()->exists()) {
+            throw ValidationException::withMessages(['state' => 'Não é possível cancelar uma reserva já levantada.']);
+        }
+
+        $this->update(['state' => 'cancelada']);
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
