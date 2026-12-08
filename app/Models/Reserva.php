@@ -147,6 +147,32 @@ class Reserva extends Model
     }
 
     /**
+     * RN04: pick up an approved reservation, creating the loan and marking the equipment as lent.
+     */
+    public function pickUp(User $gestor): Emprestimo
+    {
+        // só reservas aprovadas
+        if ($this->state !== 'aprovada') {
+            throw ValidationException::withMessages(['state' => 'Só é possível levantar reservas aprovadas.']);
+        }
+
+        // reserva já levantada
+        if ($this->emprestimo()->exists()) {
+            throw ValidationException::withMessages(['state' => 'Esta reserva já foi levantada.']);
+        }
+
+        return DB::transaction(function () use ($gestor) {
+            $emprestimo = $this->emprestimo()->create([
+                'manager_id' => $gestor->user_id,
+                'picked_up_at' => now(),
+            ]);
+            $this->equipamentos()->update(['state' => 'emprestado']);
+
+            return $emprestimo;
+        });
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
