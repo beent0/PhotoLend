@@ -5,22 +5,34 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\Role;
 use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['username', 'email', 'password', 'role'])]
-#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
     protected $primaryKey = 'user_id';
+
+    /**
+     * role is left out: it is only set explicitly (forceFill / assignment), so a
+     * form or API payload cannot grant itself a role.
+     *
+     * @var list<string>
+     */
+    protected $fillable = ['username', 'email', 'password'];
+
+    /**
+     * @var list<string>
+     */
+    protected $hidden = ['password', 'remember_token'];
+
+    // Matches the DB default, so a fresh instance already has the role.
+    protected $attributes = ['role' => 'utilizador'];
 
     /**
      * Get the attributes that should be cast.

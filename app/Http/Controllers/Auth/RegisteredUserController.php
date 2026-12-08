@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterUserRequest;
 use App\Models\User;
@@ -29,10 +28,7 @@ class RegisteredUserController extends Controller
     public function store(RegisterUserRequest $request): RedirectResponse
     {
         // The password is hashed by the 'hashed' cast on User (RNF08).
-        $user = User::create([
-            ...$request->validated(),
-            'role' => Role::Utilizador,
-        ]);
+        $user = User::create($request->validated());
 
         event(new Registered($user));
 
