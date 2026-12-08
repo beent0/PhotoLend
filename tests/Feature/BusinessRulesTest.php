@@ -160,9 +160,10 @@ class BusinessRulesTest extends TestCase
     {
         $equipamento = Equipamento::factory()->create();
         $gestor = User::factory()->gestor()->create();
-        $reserva = Reserva::book(User::factory()->create(), [$equipamento->equipment_id], now()->subDays(5), now()->subDay());
+        $reserva = Reserva::book(User::factory()->create(), [$equipamento->equipment_id], now()->addDay(), now()->addDays(2));
         $reserva->approve();
         $emprestimo = $reserva->pickUp($gestor);
+        $this->travel(3)->days();
 
         $this->assertTrue(Emprestimo::overdue()->whereKey($emprestimo->getKey())->exists());
 

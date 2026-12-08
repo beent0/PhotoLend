@@ -53,6 +53,15 @@ class MaintenanceTest extends TestCase
         $this->assertDatabaseCount('manutencoes', 0);
     }
 
+    public function test_end_equal_to_start_is_rejected(): void
+    {
+        $equipamento = Equipamento::factory()->create();
+        $dia = now()->addDay();
+
+        $this->assertRejected('end_date', fn () => $equipamento->startMaintenance('Teste.', $dia, $dia));
+        $this->assertDatabaseCount('manutencoes', 0);
+    }
+
     public function test_approved_reservation_in_period_is_rejected(): void
     {
         $equipamento = Equipamento::factory()->create();

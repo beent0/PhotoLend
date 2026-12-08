@@ -44,7 +44,7 @@ class Reserva extends Model
     public function scopeActive(Builder $query): void
     {
         $query->whereIn('state', ['pendente', 'aprovada'])
-            ->where('end_date', '>=', now())
+            ->where('end_date', '>', now())
             ->doesntHave('emprestimo.devolucao');
     }
 
@@ -58,9 +58,14 @@ class Reserva extends Model
         $start = Carbon::parse($start);
         $end = Carbon::parse($end);
 
-        // data de fim anterior à de início
-        if ($end->lt($start)) {
-            throw ValidationException::withMessages(['end_date' => 'A data de fim não pode ser anterior à data de início.']);
+        // data de fim não posterior à de início
+        if ($end->lte($start)) {
+            throw ValidationException::withMessages(['end_date' => 'A data de fim tem de ser posterior à data de início.']);
+        }
+
+        // início no passado
+        if ($start->lt(now()->startOfMinute())) {
+            throw ValidationException::withMessages(['start_date' => 'A data de início não pode ser no passado.']);
         }
 
         // sem equipamentos
