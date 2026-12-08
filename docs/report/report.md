@@ -60,9 +60,11 @@ Três papéis, guardados no campo `role` da tabela `users` (enum `App\Enums\Role
 | RF14 | Gerir equipamentos (criar, listar, editar, apagar). | não encontrado | Só o modelo `Equipamento`; sem controlador nem rotas; `/admin/equipamentos` em construção |
 | RF15 | Gerir utilizadores e atribuir-lhes papéis. | parcial | API: `/api/users` (CRUD, só administrador); Web `/admin/utilizadores` em construção |
 
-> **TODO (grupo):** atualizar a coluna "Estado" na versão final, depois de a Web e a API estarem completas. O estado acima reflete o ramo `docs/91-report-skeleton`.
+> **TODO (grupo):** atualizar a coluna "Estado" na versão final, depois de a Web e a API estarem completas. O estado acima reflete o código em 08-12-2026.
 
-Nota da Entrega 1: o RNF13 refere "RF16", que não está definido. Proposta: **RF16 = API RESTful com operações CRUD sobre os recursos** (enunciado, secção 2).
+Nota da Entrega 1: o RNF13 refere "RF16", que não está definido. 
+
+> **TODO (grupo):** definir o RF16. Sugestão: API RESTful com operações CRUD sobre os recursos (enunciado, secção 2).
 
 ### 3.3 Regras de negócio
 
