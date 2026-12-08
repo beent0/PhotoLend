@@ -106,6 +106,16 @@ class MaintenanceTest extends TestCase
         $this->assertRejected('end_date', fn () => $manutencao->finish());
     }
 
+    public function test_maintenance_not_started_yet_cannot_be_finished(): void
+    {
+        $manutencao = Manutencao::factory()->create([
+            'start_date' => now()->addDay(),
+            'end_date' => now()->addDays(3),
+        ]);
+
+        $this->assertRejected('start_date', fn () => $manutencao->finish());
+    }
+
     public function test_finish_keeps_state_when_another_maintenance_is_open(): void
     {
         $equipamento = Equipamento::factory()->create(['state' => 'manutencao']);

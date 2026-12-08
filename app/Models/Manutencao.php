@@ -42,6 +42,11 @@ class Manutencao extends Model
             throw ValidationException::withMessages(['end_date' => 'Esta manutenção já foi terminada.']);
         }
 
+        // manutenção ainda não começou: terminar agora deixaria o fim antes do início (RN03)
+        if ($this->start_date->gt(now())) {
+            throw ValidationException::withMessages(['start_date' => 'Esta manutenção ainda não começou.']);
+        }
+
         DB::transaction(function () {
             $this->update(['end_date' => now()]);
 
