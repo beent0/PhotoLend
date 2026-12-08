@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 #[Fillable(['category_id', 'serial_number', 'brand', 'model', 'state', 'description'])]
 class Equipamento extends Model
@@ -19,6 +20,20 @@ class Equipamento extends Model
     protected $table = 'equipamentos';
 
     protected $primaryKey = 'equipment_id';
+
+    /**
+     * RF12: number of equipment per state, e.g. ['disponivel' => 8, 'emprestado' => 2].
+     *
+     * @return Collection<string, int>
+     */
+    public static function countByState(): Collection
+    {
+        return static::query()
+            ->selectRaw('state, count(*) as total')
+            ->groupBy('state')
+            ->pluck('total', 'state')
+            ->map(fn ($total) => (int) $total);
+    }
 
     /**
      * @return BelongsTo<Categoria, $this>

@@ -30,14 +30,23 @@ class Emprestimo extends Model
     }
 
     /**
+     * Loans picked up and not returned yet (RF12).
+     *
+     * @param  Builder<Emprestimo>  $query
+     */
+    public function scopeOngoing(Builder $query): void
+    {
+        $query->doesntHave('devolucao');
+    }
+
+    /**
      * RN07: loans not returned whose reservation already ended.
      *
      * @param  Builder<Emprestimo>  $query
      */
     public function scopeOverdue(Builder $query): void
     {
-        $query->doesntHave('devolucao')
-            ->whereHas('reserva', fn (Builder $q) => $q->where('end_date', '<', now()));
+        $query->ongoing()->whereHas('reserva', fn (Builder $q) => $q->where('end_date', '<', now()));
     }
 
     /**
