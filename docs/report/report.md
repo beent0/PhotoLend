@@ -1,0 +1,341 @@
+# PhotoLend — Plataforma de Partilha de Equipamentos de Fotografia e Vídeo
+
+Programação Web, 2026/2027 — Entrega 2 (Camada de Negócio + Interface), 11-12-2026
+
+Autores: Manuel Santos, Yuri Moreira, João Bento
+
+> **TODO (grupo):** acrescentar capa (curso, unidade curricular, docente, data) e índice ao converter para PDF.
+
+---
+
+## 1. Âmbito e contexto
+
+O projeto consiste numa aplicação Web para gestão e partilha de equipamentos de fotografia e videografia. O enquadramento é de empréstimo institucional (consulta, reserva, empréstimo, devolução e indisponibilidades). A aplicação é desenvolvida em PHP e Laravel, com MySQL (MariaDB em XAMPP) e Eloquent ORM, e inclui uma interface Web e uma API RESTful (enunciado, secções 1 a 4).
+
+Esta entrega acrescenta à Entrega 1 (camada de dados) a camada de negócio, a interface Web e a API.
+
+## 2. Análise do problema
+
+O domínio resume-se a uma pergunta: quem (User) pediu o quê (Equipamento), quando (Reserva) e o que aconteceu depois (Empréstimo e Devolução). A Categoria organiza o catálogo e a Manutenção explica porque é que um equipamento fica indisponível.
+
+Pontos que o problema exige resolver:
+
+- Consultar e pesquisar equipamentos e verificar a sua disponibilidade num intervalo de datas.
+- Reservar um ou mais equipamentos para um período, sem conflitos com outras reservas aprovadas nem com manutenções.
+- Acompanhar o ciclo reserva, aprovação, levantamento (empréstimo) e devolução, incluindo atrasos.
+- Atribuir responsabilidades diferentes a três tipos de utilizador.
+- Apresentar dashboards para o utilizador e para a gestão.
+
+> **TODO (grupo):** rever e, se necessário, completar esta análise com a perspetiva do grupo (por exemplo, exemplos de utilização).
+
+## 3. Requisitos
+
+Numeração e texto copiados da Entrega 1. A coluna "Estado" indica o que existe no código à data de redação; o significado é: **implementado** (existe e tem teste ou rota), **parcial** (regra de negócio nos modelos, mas falta Web e/ou API), **não encontrado** (nada no código).
+
+### 3.1 Tipos de utilizador
+
+Três papéis, guardados no campo `role` da tabela `users` (enum `App\Enums\Role`: `utilizador`, `gestor`, `administrador`):
+
+- **Utilizador:** pessoa que consulta e pede equipamento.
+- **Gestor:** funcionário que trata de aprovar reservas, entrega e recebe equipamento, regista manutenções.
+- **Administrador:** gere o catálogo (categorias e equipamentos) e os utilizadores, e tem acesso total.
+
+### 3.2 Requisitos funcionais
+
+| Id | Requisito | Estado | Onde no código |
+|---|---|---|---|
+| RF01 | Registar-se, iniciar e terminar sessão. | implementado | Web: Breeze (`routes/auth.php`); API: `POST /api/login`, `POST /api/logout` |
+| RF02 | Consultar o catálogo de equipamentos e pesquisar por nome, marca ou categoria. | não encontrado | `/catalogo` é uma página "em construção" (`routes/web.php`) |
+| RF03 | Ver o estado de cada equipamento e verificar a disponibilidade para um intervalo de datas. | parcial | `Equipamento::isAvailable()`; sem página nem API |
+| RF04 | Criar uma reserva escolhendo um ou mais equipamentos e o período. | parcial | `Reserva::book()`; sem página nem API |
+| RF05 | Consultar as suas reservas e o respetivo estado, e cancelar reservas ainda não levantadas. | parcial | `Reserva::cancel()`; `/reservas` em construção |
+| RF06 | Consultar o histórico dos seus empréstimos e devoluções. | não encontrado | `/historico` em construção; nenhuma consulta no código |
+| RF07 | Ver o seu dashboard, com reservas ativas, próximas devoluções e histórico. | parcial | `Reserva::scopeActive()`; `dashboard` é a vista por omissão do Breeze. TODO: confirmar |
+| RF08 | Ver todas as reservas e aprová-las ou recusá-las. | parcial | `Reserva::approve()`, `refuse()`; `/gestao/reservas` em construção |
+| RF09 | Registar o levantamento de uma reserva aprovada (cria o empréstimo). | parcial | `Reserva::pickUp()`; `/gestao/emprestimos` em construção |
+| RF10 | Registar a devolução, indicando data e estado final do material. | parcial | `Emprestimo::registerReturn()`; sem página nem API |
+| RF11 | Registar períodos de manutenção, o que torna o equipamento indisponível nesse intervalo. | parcial | `Equipamento::startMaintenance()`, `Manutencao::finish()`; `/gestao/manutencoes` em construção |
+| RF12 | Ver o dashboard de gestão: equipamentos por estado, empréstimos em curso e atrasos. | parcial | `Equipamento::countByState()`, `Emprestimo::scopeOngoing()`, `scopeOverdue()`; `/gestao/painel` em construção |
+| RF13 | Gerir categorias (criar, listar, editar, apagar). | parcial | API: `/api/categorias` (CRUD, escrita só administrador); Web `/admin/categorias` em construção |
+| RF14 | Gerir equipamentos (criar, listar, editar, apagar). | não encontrado | Só o modelo `Equipamento`; sem controlador nem rotas; `/admin/equipamentos` em construção |
+| RF15 | Gerir utilizadores e atribuir-lhes papéis. | parcial | API: `/api/users` (CRUD, só administrador); Web `/admin/utilizadores` em construção |
+
+> **TODO (grupo):** atualizar a coluna "Estado" na versão final, depois de a Web e a API estarem completas. O estado acima reflete o ramo `docs/91-report-skeleton`.
+
+Nota da Entrega 1: o RNF13 refere "RF16", que não está definido. Proposta: **RF16 = API RESTful com operações CRUD sobre os recursos** (enunciado, secção 2).
+
+### 3.3 Regras de negócio
+
+| Id | Regra | Estado | Onde no código |
+|---|---|---|---|
+| RN01 | Um equipamento não pode estar em duas reservas aprovadas com períodos sobrepostos. | implementado | `Equipamento::hasApprovedReservationBetween()`, usado por `isAvailable()`, `Reserva::book()`, `approve()` |
+| RN02 | Um equipamento em manutenção não pode ser reservado nesse período. | implementado | `Equipamento::hasMaintenanceBetween()` |
+| RN03 | A data de fim de uma reserva não pode ser anterior à data de início. | implementado (mais estrita) | `Reserva::book()`; CHECK `end_date > start_date`. Ver nota abaixo |
+| RN04 | Só uma reserva aprovada pode originar um empréstimo, e cada reserva origina no máximo um. | implementado | `Reserva::pickUp()`; chave única `emprestimos.reservation_id` |
+| RN05 | Cada empréstimo termina numa devolução. | implementado | `Emprestimo::registerReturn()`; chave única `devolucoes.loan_id` (no máximo uma). A base de dados não obriga a que exista |
+| RN06 | Ao registar a devolução, o estado do equipamento volta a "disponível", ou passa a "manutenção" se vier danificado. | implementado | `Emprestimo::registerReturn()` |
+| RN07 | Um empréstimo cuja devolução prevista já passou e que não tem devolução é considerado em atraso. | implementado | `Emprestimo::scopeOverdue()` |
+
+Nota sobre RN03: a Entrega 1 diz "não anterior", ou seja, permitiria `fim = início`. O código exige `fim > início` (período vazio rejeitado) e rejeita reservas que começam no passado (nota 028). Isto é uma alteração em relação à Entrega 1.
+
+### 3.4 Requisitos não funcionais
+
+| Id | Requisito | Estado | Nota |
+|---|---|---|---|
+| RNF01 | Aplicação em PHP e Laravel, com MySQL e Eloquent. | implementado | `.env.example` usa `DB_CONNECTION=mysql` (nota 017) |
+| RNF02 | Base de dados gerida exclusivamente por migrations, com Factories e Seeders. | implementado | `database/migrations/`, `database/factories/`, `database/seeders/` |
+| RNF03 | Interface responsiva e consistente. | TODO: confirmar | Depende da Web (Manuel) |
+| RNF04 | Controlo de acesso por roles. | implementado | Middleware `role:` (`EnsureUserHasRole`) nas rotas Web e API |
+| RNF05 | Trabalho colaborativo registado numa ferramenta de gestão e no GitHub. | TODO: confirmar | Ver secção 11 |
+| RNF06 | Tráfego cifrado sobre HTTPS. | fora de âmbito | Implantação; trabalho futuro |
+| RNF07 | Rate-limiting da API (60 pedidos/min por IP). | implementado | `AppServiceProvider` (limiters `api` e `login`), `docs/api.md` |
+| RNF08 | Palavras-passe guardadas com hash. | implementado | Cast `hashed` no `User` |
+| RNF09 | Tempo de resposta inferior a 500 ms. | fora de âmbito | Não medido; trabalho futuro |
+| RNF10 | Backups diários automatizados. | fora de âmbito | Trabalho futuro |
+| RNF11 | Disponibilidade de 99,9%. | fora de âmbito | Trabalho futuro |
+| RNF12 | Acessibilidade WCAG 2.1 AA. | fora de âmbito | Só rótulos e contraste básicos (a confirmar pela Web) |
+| RNF13 | Documentação da API. | parcial | `docs/api.md` cobre autenticação, categorias e users |
+| RNF15 | Suporte de 50 utilizadores em simultâneo. | fora de âmbito | Trabalho futuro |
+
+"Fora de âmbito" segue a lista "Out of scope for P2" em `obsidianOrganization/TODO.md`. A Entrega 1 não define RNF14.
+
+> **TODO (grupo):** confirmar a decisão "fora de âmbito" com o docente, ou removê-la.
+
+## 4. Modelo de domínio
+
+Entidades da Entrega 1:
+
+| Entidade | Papel no domínio | Tabela |
+|---|---|---|
+| User | Pessoa que usa o sistema, com um papel associado | `users` |
+| Categoria | Tipo de equipamento (câmaras, lentes, iluminação, áudio...) | `categorias` |
+| Equipamento | Unidade física que se empresta | `equipamentos` |
+| Reserva | Pedido de um utilizador para um período | `reservas` |
+| Empréstimo | Levantamento efetivo do material reservado | `emprestimos` |
+| Devolução | Entrega do material no fim do empréstimo | `devolucoes` |
+| Manutenção | Período em que um equipamento não pode ser usado | `manutencoes` |
+| Reserva_Equipamento | Tabela de ligação entre reservas e equipamentos | `reserva_equipamento` |
+
+Um equipamento representa uma unidade física, identificada por número de série. Duas câmaras iguais são dois registos.
+
+Relações (Entrega 1, secção 4), confirmadas nas migrations e nos modelos:
+
+- User 1 — 0..* Reserva (`reservas.user_id`).
+- Categoria 1 — 0..* Equipamento (`equipamentos.category_id`).
+- Reserva 1 — 1..* Reserva_Equipamento; Equipamento 1 — 0..* Reserva_Equipamento (relação N:N entre reservas e equipamentos).
+- Reserva 1 — 0..1 Empréstimo (`emprestimos.reservation_id`, único).
+- Empréstimo 1 — 0..1 Devolução (`devolucoes.loan_id`, único).
+- Equipamento 1 — 0..* Manutenção (`manutencoes.equipment_id`).
+- Acrescentada na implementação: User 1 — 0..* Empréstimo através de `emprestimos.manager_id` (o gestor que regista o levantamento). A Entrega 1 não a descreve. Modelo: `User::emprestimosRegistados()`, `Emprestimo::manager()`.
+
+A regra "uma reserva inclui, no mínimo, um equipamento" (1..*) é garantida por `Reserva::book()`, não pela base de dados.
+
+> **TODO (João):** atualizar o diagrama de domínio da Entrega 1 (datas `dateTime`, sem `due_date`, com `manager_id`) e inseri-lo aqui como imagem.
+
+## 5. Modelo da base de dados
+
+Diagrama ER: [diagrams/er.md](diagrams/er.md) (Mermaid; exportar para PNG para o PDF, ver `README.md`).
+
+Todas as chaves primárias têm nomes próprios (`user_id`, `category_id`, ...), não `id`. Chaves estrangeiras com `ON DELETE CASCADE`. Todas as tabelas têm `created_at` e `updated_at` (nullable), exceto indicação em contrário.
+
+### 5.1 `users`
+
+| Coluna | Tipo | Nulo | Chave / notas |
+|---|---|---|---|
+| user_id | bigint unsigned | não | PK, auto-incremento |
+| username | varchar(255) | não | único |
+| email | varchar(255) | não | único |
+| email_verified_at | timestamp | sim | |
+| password | varchar(255) | não | hash |
+| role | varchar(255) | não | por omissão `utilizador` |
+| remember_token | varchar(100) | sim | |
+
+### 5.2 `categorias`
+
+| Coluna | Tipo | Nulo | Chave / notas |
+|---|---|---|---|
+| category_id | bigint unsigned | não | PK |
+| category_name | varchar(255) | não | |
+| description | text | sim | |
+
+### 5.3 `equipamentos`
+
+| Coluna | Tipo | Nulo | Chave / notas |
+|---|---|---|---|
+| equipment_id | bigint unsigned | não | PK |
+| category_id | bigint unsigned | não | FK para `categorias.category_id`, CASCADE |
+| serial_number | varchar(255) | não | único |
+| brand | varchar(255) | não | |
+| model | varchar(255) | não | |
+| state | varchar(255) | não | por omissão `disponivel` |
+| description | text | sim | |
+
+### 5.4 `reservas`
+
+| Coluna | Tipo | Nulo | Chave / notas |
+|---|---|---|---|
+| reservation_id | bigint unsigned | não | PK |
+| user_id | bigint unsigned | não | FK para `users.user_id`, CASCADE |
+| start_date | datetime | não | |
+| end_date | datetime | não | |
+| state | varchar(255) | não | por omissão `pendente` |
+| observations | text | sim | |
+
+CHECK `chk_reservas_dates`: `end_date > start_date`. Só criado em MySQL/MariaDB (em SQLite não existe; a validação na aplicação é obrigatória). Criado com `>=` na migration inicial e alterado para `>` pela migration `2026_12_08_000000_require_end_after_start.php`.
+
+### 5.5 `reserva_equipamento` (tabela de ligação)
+
+| Coluna | Tipo | Nulo | Chave / notas |
+|---|---|---|---|
+| reservation_id | bigint unsigned | não | PK composta, FK para `reservas.reservation_id`, CASCADE |
+| equipment_id | bigint unsigned | não | PK composta, FK para `equipamentos.equipment_id`, CASCADE |
+
+### 5.6 `emprestimos`
+
+| Coluna | Tipo | Nulo | Chave / notas |
+|---|---|---|---|
+| loan_id | bigint unsigned | não | PK |
+| reservation_id | bigint unsigned | não | FK para `reservas.reservation_id`, CASCADE, único |
+| manager_id | bigint unsigned | não | FK para `users.user_id`, CASCADE |
+| picked_up_at | datetime | não | |
+
+### 5.7 `devolucoes`
+
+| Coluna | Tipo | Nulo | Chave / notas |
+|---|---|---|---|
+| return_id | bigint unsigned | não | PK |
+| loan_id | bigint unsigned | não | FK para `emprestimos.loan_id`, CASCADE, único |
+| returned_at | datetime | não | |
+| final_state | varchar(255) | não | `bom`, `danificado` ou `incompleto` (validado na aplicação) |
+| observations | text | sim | |
+
+### 5.8 `manutencoes`
+
+| Coluna | Tipo | Nulo | Chave / notas |
+|---|---|---|---|
+| maintenance_id | bigint unsigned | não | PK |
+| equipment_id | bigint unsigned | não | FK para `equipamentos.equipment_id`, CASCADE |
+| start_date | datetime | não | |
+| end_date | datetime | sim | `NULL` = manutenção sem data de fim |
+| motive | text | não | |
+
+CHECK `chk_manutencoes_dates`: `end_date IS NULL OR end_date > start_date`. Só em MySQL/MariaDB.
+
+### 5.9 Tabelas do framework
+
+`password_reset_tokens`, `sessions` (migration de `users`) e `personal_access_tokens` (Sanctum, tokens da API) são geradas pelo Laravel e não fazem parte do modelo de domínio.
+
+## 6. Estados
+
+Valores guardados como texto (`varchar`); as listas abaixo são validadas na aplicação.
+
+| Entidade | Campo | Valores usados |
+|---|---|---|
+| Equipamento | `state` | `disponivel`, `emprestado`, `manutencao`, `inativo` |
+| Reserva | `state` | `pendente`, `aprovada`, `recusada`, `cancelada` |
+| Devolução | `final_state` | `bom`, `danificado`, `incompleto` |
+
+Fluxos principais:
+
+- Reserva: `pendente` para `aprovada` (`approve()`) ou `recusada` (`refuse()`); `pendente` ou `aprovada` para `cancelada` (`cancel()`).
+- Equipamento: `disponivel` para `emprestado` ao levantamento (`pickUp()`); na devolução volta a `disponivel`, ou vai para `manutencao` se `danificado` (`incompleto` liberta como `bom`, nota 025); `manutencao` para `disponivel` quando a manutenção termina (`Manutencao::finish()`).
+
+Estados definidos na Entrega 1 mas **não usados**:
+
+- Equipamento `reservado`: não se guarda; a indisponibilidade por reserva resulta da regra de disponibilidade (`isAvailable()`), pois os valores de estado ainda estavam em aberto no issue #3 (nota 014).
+- Reserva `levantada` e `concluida`: não são usados. Depois do levantamento a reserva fica `aprovada` e a linha em `emprestimos` indica que foi levantada (nota 024); depois da devolução fica `aprovada` e a linha em `devolucoes` indica que foi devolvida (nota 025).
+
+Períodos: meio-abertos `[início, fim)`. Dois períodos sobrepõem-se quando `a.início < b.fim` e `b.início < a.fim`; períodos que apenas se tocam não colidem (issue #4, nota 020). Um período vazio (`fim = início`) é rejeitado (issue #88, nota 028).
+
+## 7. Principais decisões de implementação
+
+- Regras de negócio nos modelos Eloquent (`Reserva`, `Equipamento`, `Emprestimo`, `Manutencao`), chamadas tanto pela Web como pela API, para não duplicar código (`obsidianOrganization/TODO.md`; notas 019, 021).
+- Validação por guard clauses, com mensagens em português, que lançam `ValidationException`; a Web volta atrás com o erro e a API responde 422 (notas 021 a 026).
+- Consultas de dashboard nos modelos, não numa camada de serviços (nota 019).
+- Papéis num enum (`Role`) e lista explícita de papéis no middleware, sem hierarquia (nota 005); o administrador é listado onde o gestor passa (nota 015).
+- `role` fora do `$fillable` para que um formulário ou payload da API não possa atribuir papéis (nota 016).
+- Quem pode aprovar, recusar ou levantar fica no middleware das rotas; quem pode cancelar (dono ou gestor) fica no controlador (notas 022 a 024).
+- Datas `dateTime` convertidas para `datetime` (Carbon) nos modelos e períodos `[início, fim)` (notas 003, 010, 020, 028).
+- Uma devolução liberta o equipamento; um empréstimo em atraso e não devolvido continua a bloquear o equipamento (nota 020).
+- Chaves primárias personalizadas com chaves explícitas em todas as relações (nota 012).
+- Apagar bloqueado (409) para categorias com equipamentos e para utilizadores com histórico, porque as chaves estrangeiras são `CASCADE` (notas 008, 009).
+- Autenticação da API com Laravel Sanctum (token Bearer); rate limiting de 60 pedidos/min por IP e 5 tentativas/min no login (nota 004; `docs/api.md`).
+- Interface Web com Laravel Breeze (Blade + Tailwind 3) (nota 011); menu e rotas por papel (nota 015).
+- Base de dados MySQL/MariaDB (XAMPP) por omissão (nota 017); testes e CI em SQLite em memória; as restrições CHECK só existem em MySQL/MariaDB (notas 017, 027, 028).
+- A migration de alteração das CHECK usa `DROP CONSTRAINT` por compatibilidade com MariaDB 10.4 (nota 028).
+- Dados de demonstração relativos a `now()` e contas `testuser`, `gestor`, `admin` (palavra-passe `password`) com `php artisan migrate:fresh --seed` (nota 014).
+- Divisão do trabalho por camada (base de dados e negócio; Web; API) (`obsidianOrganization/TODO.md`).
+
+> **TODO (grupo):** rever esta lista e acrescentar decisões da Web e da API que não estejam nas notas.
+
+## 8. Interface Web
+
+> **TODO (Manuel):** descrever a interface Web: estrutura de páginas, layout e navegação por papel, validação e mensagens, responsividade (Tailwind). Indicar o que ficou por fazer.
+
+Estado no código: autenticação (Breeze), layout e menu por papel existem; as restantes páginas (catálogo, reservas, histórico, gestão, administração) são placeholders "em construção" em `routes/web.php`.
+
+Capturas de ecrã esperadas em `screenshots/` (os ficheiros ainda não existem):
+
+> **TODO (Manuel):** adicionar as imagens e o nome real dos ficheiros.
+
+- `login.png` — início de sessão
+- `register.png` — registo
+- `dashboard-utilizador.png` — dashboard do utilizador
+- `catalogo.png` — catálogo e pesquisa
+- `disponibilidade.png` — verificação de disponibilidade
+- `reserva-criar.png` — criar reserva
+- `reservas-minhas.png` — as minhas reservas
+- `historico.png` — histórico de empréstimos e devoluções
+- `gestao-reservas.png` — aprovar e recusar reservas
+- `gestao-levantamento-devolucao.png` — levantamento e devolução
+- `gestao-manutencoes.png` — manutenções
+- `dashboard-gestao.png` — dashboard de gestão
+- `admin-categorias.png`, `admin-equipamentos.png`, `admin-utilizadores.png` — administração
+- `responsivo-mobile.png` — vista em ecrã pequeno
+
+## 9. API RESTful
+
+Documentação completa: [../api.md](../api.md).
+
+Resumo (de `routes/api.php` e `docs/api.md`):
+
+- Base `/api`, JSON; autenticação por token Bearer (Sanctum) obtido em `POST /api/login`.
+- Rotas: `POST /login`, `GET /me`, `POST /logout`; `categorias` (leitura para qualquer utilizador autenticado, escrita só administrador); `users` (CRUD só administrador).
+- Códigos de estado usados: 200, 201, 204, 401, 403, 404, 409, 422, 429.
+- Limite de 60 pedidos/min por IP; no `/login` também 5 tentativas/min.
+
+Ainda não existem rotas de API para `equipamentos`, `reservas`, `emprestimos`, `devolucoes` e `manutencoes`.
+
+> **TODO (Yuri):** completar com os restantes recursos da API, exemplos de pedidos e resposta, coleção Postman (se existir), e explicar o estado de cada recurso.
+
+## 10. Testes
+
+Executar a suite (SQLite em memória, por omissão em `phpunit.xml`):
+
+```
+php artisan test
+```
+
+Executar em MariaDB/MySQL (necessário para testar as restrições CHECK), com uma base de dados `photolend_test` criada:
+
+```
+DB_CONNECTION=mysql DB_DATABASE=photolend_test php artisan test
+```
+
+Existem 30 ficheiros `*Test.php` em `tests/` (`tests/Feature`, `tests/Feature/Api`, `tests/Feature/Auth`, `tests/Unit`). Cobrem, entre outros, as regras RN01 a RN07 (`BusinessRulesTest.php`), disponibilidade, reservas, levantamento, devolução, manutenção, middleware de papéis, factories, seeders e a API de autenticação, categorias e users. A CI corre no GitHub Actions (nota 006).
+
+> **TODO (grupo):** acrescentar o resultado da última execução (nº de testes e estado) na data da entrega.
+
+## 11. Contribuição de cada elemento
+
+Divisão por camada (tabela "Who does what" em `obsidianOrganization/TODO.md`):
+
+| Elemento | Camada | Responsabilidade planeada | Contribuição concreta |
+|---|---|---|---|
+| João Bento | Base de dados e lógica de negócio | Migrations, modelos, relações, factories, seeders, papéis, regras de negócio RN01 a RN07 partilhadas por Web e API | TODO (João): confirmar, com commits, issues e pull requests |
+| Manuel Santos | Interface Web | Ecrãs de autenticação, layout, vistas Blade, controladores Web, dashboards, Tailwind | TODO (Manuel): confirmar, com commits, issues e pull requests |
+| Yuri Moreira | API | CRUD da API REST para cada recurso, autenticação da API, rate limiting, documentação da API | TODO (Yuri): confirmar, com commits, issues e pull requests |
+
+> **TODO (grupo):** o enunciado pede que cada aluno seja responsável pela implementação completa de pelo menos um recurso, da base de dados à Web e à API. A divisão acima é por camada. Confirmar com o docente ou indicar o recurso de cada elemento.
+
+> **TODO (grupo):** indicar a ferramenta de gestão de tarefas usada (GitHub Projects, Trello, Jira) e a ligação ao repositório (RNF05).
