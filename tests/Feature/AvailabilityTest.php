@@ -51,6 +51,9 @@ class AvailabilityTest extends TestCase
 
     public function test_touching_periods_do_not_overlap(): void
     {
+        // the periods touch at the exact second, so every now() must return the same time
+        $this->freezeSecond();
+
         $equipamento = Equipamento::factory()->create();
         $this->reservar($equipamento, 'aprovada', now()->addDays(2), now()->addDays(4));
 
