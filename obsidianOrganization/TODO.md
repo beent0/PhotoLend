@@ -5,7 +5,7 @@ tags: [todo]
 # PhotoLend — TODO (start to finish)
 
 Sources: teacher's assignment `Projeto_PW_2026_2027.pdf`, group report `PhotoLend _ JB MS YM.pdf` (RF = functional requirement, RN = business rule, RNF = non-functional requirement).
-Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], [[003 - Fix date columns]], [[004 - API base (Sanctum auth)]], [[005 - Role middleware]], [[006 - CI with GitHub Actions]], [[007 - Auth edge case tests]], [[008 - Categorias API]], [[009 - Users API]], [[010 - Eloquent models]], [[011 - Web auth with Breeze]], [[012 - Eloquent relations]], [[013 - Factories]], [[014 - Seed sample data]], [[015 - Layout and navigation by role]]
+Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], [[003 - Fix date columns]], [[004 - API base (Sanctum auth)]], [[005 - Role middleware]], [[006 - CI with GitHub Actions]], [[007 - Auth edge case tests]], [[008 - Categorias API]], [[009 - Users API]], [[010 - Eloquent models]], [[011 - Web auth with Breeze]], [[012 - Eloquent relations]], [[013 - Factories]], [[014 - Seed sample data]], [[015 - Layout and navigation by role]], [[016 - User role guard and defaults]]
 
 ## Deadlines (2026; assignment PDF says 2025 by mistake)
 - P1 — Data layer (migrations, models, relations): 30-10-2026 ✅ delivered
@@ -55,7 +55,7 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 - [ ] Switch `.env.example` to MySQL and run `php artisan migrate:fresh` (RNF01)
 
 ### Models
-- [x] Fix `User`: `$primaryKey = 'user_id'`, fillable `username`/`role`, password `hashed` cast (RNF08) ([[004 - API base (Sanctum auth)]])
+- [x] Fix `User`: `$primaryKey = 'user_id'`, fillable `username`/`email`/`password` (`role` guarded, see [[016 - User role guard and defaults]]), password `hashed` cast (RNF08) ([[004 - API base (Sanctum auth)]])
 - [x] Models with custom `$table` and `$primaryKey`: `Categoria`, `Equipamento`, `Reserva`, `Emprestimo`, `Devolucao`, `Manutencao` ([[008 - Categorias API]], [[009 - Users API]], [[010 - Eloquent models]])
 - [x] Relations: ([[012 - Eloquent relations]])
   - [x] `User` hasMany `Reserva`

@@ -52,7 +52,8 @@ class UserController extends Controller
 
     public function store(StoreUserRequest $request): JsonResponse
     {
-        $user = User::create($request->validated());
+        $user = new User($request->validated());
+        $user->forceFill($request->safe()->only('role'))->save();
 
         return (new UserResource($user->refresh()))
             ->response()
@@ -61,7 +62,7 @@ class UserController extends Controller
 
     public function update(UpdateUserRequest $request, User $user): UserResource
     {
-        $user->update($request->validated());
+        $user->fill($request->validated())->forceFill($request->safe()->only('role'))->save();
 
         // A new password logs the user out of every API client (e.g. a leaked password).
         // When admins change their own, the token making this request survives.
