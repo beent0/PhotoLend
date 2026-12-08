@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,6 +27,17 @@ class Emprestimo extends Model
         return [
             'picked_up_at' => 'datetime',
         ];
+    }
+
+    /**
+     * RN07: loans not returned whose reservation already ended.
+     *
+     * @param  Builder<Emprestimo>  $query
+     */
+    public function scopeOverdue(Builder $query): void
+    {
+        $query->doesntHave('devolucao')
+            ->whereHas('reserva', fn (Builder $q) => $q->where('end_date', '<', now()));
     }
 
     /**
