@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class Manutencao extends Model
 {
@@ -27,6 +30,32 @@ class Manutencao extends Model
             'start_date' => 'datetime',
             'end_date' => 'datetime',
         ];
+    }
+
+    /**
+     * RF11: end the maintenance now; equipment is freed unless another one is still open.
+     */
+    public function finish(): void
+    {
+        // manutenção já terminada
+        if ($this->end_date !== null && $this->end_date->lte(now())) {
+            throw ValidationException::withMessages(['end_date' => 'Esta manutenção já foi terminada.']);
+        }
+
+        DB::transaction(function () {
+            $this->update(['end_date' => now()]);
+
+            $equipamento = $this->equipamento;
+            $outraAberta = $equipamento->manutencoes()
+                ->where('start_date', '<=', now())
+                ->where(fn (Builder $q) => $q->whereNull('end_date')->orWhere('end_date', '>', now()))
+                ->exists();
+
+            // só liberta se estava em manutenção (não mexe em emprestado/inativo)
+            if (! $outraAberta && $equipamento->state === 'manutencao') {
+                $equipamento->update(['state' => 'disponivel']);
+            }
+        });
     }
 
     /**
