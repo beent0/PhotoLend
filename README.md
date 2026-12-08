@@ -8,11 +8,11 @@ Programação Web project, Universidade dos Açores. Authors: Manuel Santos, Yur
 
 ## Stack
 - PHP 8.3+, Laravel 13, Eloquent
-- MySQL (SQLite works for local development)
+- MySQL 8 (SQLite also works)
 - Blade + Vite
 
 ## Setup
-Requires PHP 8.3+, Composer and Node.js/npm.
+Requires PHP 8.3+, Composer, Node.js/npm and a running MySQL server.
 
 ```sh
 git clone https://github.com/beent0/PhotoLend.git
@@ -22,8 +22,8 @@ composer setup
 
 `composer setup` installs dependencies, creates `.env` from `.env.example`, generates the app key, runs the migrations and builds the frontend.
 
-### Using MySQL
-By default the app uses SQLite (`database/database.sqlite`). To use MySQL, edit `.env`:
+### Database
+`.env.example` uses MySQL:
 
 ```ini
 DB_CONNECTION=mysql
@@ -34,7 +34,9 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Then run `php artisan migrate:fresh --seed`.
+Change the credentials in `.env` if yours differ. `migrate --force` creates the `photolend` database if it does not exist. Then run `php artisan migrate:fresh --seed` for the sample data.
+
+To use SQLite instead, set `DB_CONNECTION=sqlite` and remove the other `DB_` lines. The date CHECK constraints (RN03) are only added on MySQL.
 
 ## Development
 ```sh
