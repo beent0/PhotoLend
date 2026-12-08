@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class Reserva extends Model
 {
@@ -43,6 +46,53 @@ class Reserva extends Model
         $query->whereIn('state', ['pendente', 'aprovada'])
             ->where('end_date', '>=', now())
             ->doesntHave('emprestimo.devolucao');
+    }
+
+    /**
+     * RN03 + RN01/RN02: create a pending reservation for the given equipment.
+     *
+     * @param  array<int, int>  $equipmentIds
+     */
+    public static function book(User $user, array $equipmentIds, $start, $end, ?string $observations = null): Reserva
+    {
+        $start = Carbon::parse($start);
+        $end = Carbon::parse($end);
+
+        // data de fim anterior à de início
+        if ($end->lt($start)) {
+            throw ValidationException::withMessages(['end_date' => 'A data de fim não pode ser anterior à data de início.']);
+        }
+
+        // sem equipamentos
+        if (count($equipmentIds) === 0) {
+            throw ValidationException::withMessages(['equipamentos' => 'Selecione pelo menos um equipamento.']);
+        }
+
+        // equipamentos inexistentes
+        $equipamentos = Equipamento::whereIn('equipment_id', $equipmentIds)->get();
+        if ($equipamentos->count() !== count(array_unique($equipmentIds))) {
+            throw ValidationException::withMessages(['equipamentos' => 'Equipamento inexistente.']);
+        }
+
+        // equipamento indisponível no período
+        foreach ($equipamentos as $equipamento) {
+            if (! $equipamento->isAvailable($start, $end)) {
+                throw ValidationException::withMessages(['equipamentos' => "O equipamento {$equipamento->brand} {$equipamento->model} ({$equipamento->serial_number}) não está disponível nesse período."]);
+            }
+        }
+
+        return DB::transaction(function () use ($user, $equipamentos, $start, $end, $observations) {
+            $reserva = static::create([
+                'user_id' => $user->user_id,
+                'start_date' => $start,
+                'end_date' => $end,
+                'state' => 'pendente',
+                'observations' => $observations,
+            ]);
+            $reserva->equipamentos()->attach($equipamentos->modelKeys());
+
+            return $reserva;
+        });
     }
 
     /**
