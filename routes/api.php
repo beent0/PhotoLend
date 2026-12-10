@@ -9,8 +9,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
-// Route names get an "api." prefix so they never clash with the web routes.
-Route::middleware('auth:sanctum')->name('api.')->group(function () {
+Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
@@ -32,7 +31,20 @@ Route::middleware('auth:sanctum')->name('api.')->group(function () {
         // Apagar uma categoria
         Route::delete('/categorias/{categoria}', [CategoriaController::class, 'destroy']);
 
-        // User management (RF15).
-        Route::apiResource('users', UserController::class);
+        // Listar utilizadores (RF15)
+        Route::get('/users', [UserController::class, 'index']);
+
+        // Mostrar um utilizador
+        Route::get('/users/{user}', [UserController::class, 'show']);
+
+        // Criar um utilizador
+        Route::post('/users', [UserController::class, 'store']);
+
+        // Atualizar um utilizador (PATCH pode enviar só os campos a mudar)
+        Route::put('/users/{user}', [UserController::class, 'update']);
+        Route::patch('/users/{user}', [UserController::class, 'update']);
+
+        // Apagar um utilizador
+        Route::delete('/users/{user}', [UserController::class, 'destroy']);
     });
 });

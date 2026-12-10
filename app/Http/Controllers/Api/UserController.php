@@ -8,92 +8,108 @@ use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Laravel\Sanctum\PersonalAccessToken;
 
-/**
- * RF15. Every action is for the administrador only (see routes/api.php).
- */
+// RF15: todas as ações são só para o administrador (ver routes/api.php).
 class UserController extends Controller
 {
-    /**
-     * GET /api/users?search=...&role=...&per_page=...
-     */
-    public function index(Request $request): AnonymousResourceCollection
+    // GET /api/users?search=...&role=...&per_page=...
+    public function index(Request $request)
     {
-        $filters = $request->validate([
+        $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
             'role' => ['nullable', Rule::enum(Role::class)],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $users = User::query()
-            ->when(trim($filters['search'] ?? ''), fn ($query, string $search) => $query->where(
-                fn ($query) => $query->where('username', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%")
-            ))
-            ->when($filters['role'] ?? null, fn ($query, string $role) => $query->where('role', $role))
-            ->orderBy('username')
-            // Paginated: unlike categorias, the user list keeps growing.
-            ->paginate($filters['per_page'] ?? 15)
-            ->withQueryString();
+        $query = User::orderBy('username');
+
+        // Pesquisa opcional no username ou no email
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('username', 'like', '%'.$search.'%')
+                    ->orWhere('email', 'like', '%'.$search.'%');
+            });
+        }
+
+        // Filtro opcional por perfil
+        if ($request->filled('role')) {
+            $query->where('role', $request->role);
+        }
+
+        // Paginado: ao contrário das categorias, a lista de utilizadores cresce sempre
+        $users = $query->paginate($request->input('per_page', 15))->withQueryString();
 
         return UserResource::collection($users);
     }
 
-    public function show(User $user): UserResource
+    // GET /api/users/{user}
+    public function show(User $user)
     {
         return new UserResource($user);
     }
 
-    public function store(StoreUserRequest $request): JsonResponse
+    // POST /api/users
+    public function store(StoreUserRequest $request)
     {
         $user = new User($request->validated());
-        $user->forceFill($request->safe()->only('role'))->save();
 
-        return (new UserResource($user->refresh()))
-            ->response()
-            ->setStatusCode(201);
+        // O role não é fillable (ver User), por isso é atribuído à parte
+        if ($request->has('role')) {
+            $user->role = $request->role;
+        }
+        $user->save();
+
+        return (new UserResource($user->refresh()))->response()->setStatusCode(201);
     }
 
-    public function update(UpdateUserRequest $request, User $user): UserResource
+    // PUT/PATCH /api/users/{user}
+    public function update(UpdateUserRequest $request, User $user)
     {
-        $user->fill($request->validated())->forceFill($request->safe()->only('role'))->save();
+        $user->fill($request->validated());
+        if ($request->has('role')) {
+            $user->role = $request->role;
+        }
+        $user->save();
 
-        // A new password logs the user out of every API client (e.g. a leaked password).
-        // When admins change their own, the token making this request survives.
+        // Password nova termina as sessões da API (ex.: password roubada)
         if ($request->has('password')) {
-            $current = $request->user()->currentAccessToken();
+            $tokens = $user->tokens();
 
-            $user->tokens()
-                ->when($request->user()->is($user) && $current instanceof PersonalAccessToken,
-                    fn ($query) => $query->whereKeyNot($current->getKey()))
-                ->delete();
+            // Se o admin muda a própria password, o token deste pedido continua válido
+            $current = auth()->user()->currentAccessToken();
+            if ($user->user_id == auth()->user()->user_id && $current instanceof PersonalAccessToken) {
+                $tokens->where('id', '!=', $current->id);
+            }
+
+            $tokens->delete();
         }
 
         return new UserResource($user);
     }
 
-    public function destroy(Request $request, User $user): Response|JsonResponse
+    // DELETE /api/users/{user}
+    public function destroy(User $user)
     {
-        // Same reason as the role rule in UpdateUserRequest: never lock the admins out.
-        if ($request->user()->is($user)) {
+        // Nunca deixar os administradores sem acesso
+        if ($user->user_id == auth()->user()->user_id) {
             return response()->json([
                 'message' => 'Não pode apagar a sua própria conta.',
             ], 409);
         }
 
+        // A regra está no modelo; aqui só se traduz para 409
         if (! $user->canBeDeleted()) {
             return response()->json([
                 'message' => 'Não é possível apagar um utilizador com reservas ou empréstimos registados.',
             ], 409);
         }
 
-        // personal_access_tokens is polymorphic (no FK), so tokens would outlive the user.
+        // Os tokens não têm chave estrangeira, por isso apagam-se à mão
         DB::transaction(function () use ($user) {
             $user->tokens()->delete();
             $user->delete();
