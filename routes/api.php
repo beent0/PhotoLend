@@ -7,10 +7,15 @@ use Illuminate\Support\Facades\Route;
 
 // Every route here is prefixed with /api and throttled to 60 req/min per IP (RNF07).
 
+// Login: devolve um token (limite extra de tentativas contra força bruta)
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
+// Todas as rotas abaixo precisam de token (RNF04)
 Route::middleware('auth:sanctum')->group(function () {
+    // Utilizador autenticado
     Route::get('/me', [AuthController::class, 'me']);
+
+    // Logout: apaga o token usado no pedido
     Route::post('/logout', [AuthController::class, 'logout']);
 
     // Listar categorias (qualquer utilizador autenticado)
