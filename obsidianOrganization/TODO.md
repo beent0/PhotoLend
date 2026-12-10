@@ -5,7 +5,7 @@ tags: [todo]
 # PhotoLend — TODO (start to finish)
 
 Sources: teacher's assignment `Projeto_PW_2026_2027.pdf`, group report `PhotoLend _ JB MS YM.pdf` (RF = functional requirement, RN = business rule, RNF = non-functional requirement).
-Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], [[003 - Fix date columns]], [[004 - API base (Sanctum auth)]], [[005 - Role middleware]], [[006 - CI with GitHub Actions]], [[007 - Auth edge case tests]], [[008 - Categorias API]], [[009 - Users API]], [[010 - Eloquent models]], [[011 - Web auth with Breeze]], [[012 - Eloquent relations]], [[013 - Factories]], [[014 - Seed sample data]], [[015 - Layout and navigation by role]], [[016 - User role guard and defaults]], [[017 - MySQL as default database]], [[018 - Overdue loans scope]], [[019 - Dashboard queries]], [[020 - Availability check]], [[021 - Create reservation]], [[022 - Approve and refuse reservation]], [[023 - Cancel reservation]], [[024 - Pickup creates loan]], [[025 - Register return]], [[026 - Maintenance makes equipment unavailable]], [[027 - Business rules tests]], [[028 - Reject empty and past periods]], [[029 - Report skeleton]], [[030 - Simpler categorias API]], [[031 - Simpler users API]]
+Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], [[003 - Fix date columns]], [[004 - API base (Sanctum auth)]], [[005 - Role middleware]], [[006 - CI with GitHub Actions]], [[007 - Auth edge case tests]], [[008 - Categorias API]], [[009 - Users API]], [[010 - Eloquent models]], [[011 - Web auth with Breeze]], [[012 - Eloquent relations]], [[013 - Factories]], [[014 - Seed sample data]], [[015 - Layout and navigation by role]], [[016 - User role guard and defaults]], [[017 - MySQL as default database]], [[018 - Overdue loans scope]], [[019 - Dashboard queries]], [[020 - Availability check]], [[021 - Create reservation]], [[022 - Approve and refuse reservation]], [[023 - Cancel reservation]], [[024 - Pickup creates loan]], [[025 - Register return]], [[026 - Maintenance makes equipment unavailable]], [[027 - Business rules tests]], [[028 - Reject empty and past periods]], [[029 - Report skeleton]], [[030 - Simpler categorias API]], [[031 - Simpler users API]], [[032 - Simpler auth API]]
 
 ## Deadlines (2026; assignment PDF says 2025 by mistake)
 - P1 — Data layer (migrations, models, relations): 30-10-2026 ✅ delivered
@@ -110,7 +110,7 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 
 ## Yuri — API
 - [x] `php artisan install:api` (Sanctum + `routes/api.php`) ([[004 - API base (Sanctum auth)]])
-- [x] Login endpoint returning a token; all other routes behind `auth:sanctum` + role middleware (RNF04)
+- [x] Login endpoint returning a token; all other routes behind `auth:sanctum` + role middleware (RNF04) ([[032 - Simpler auth API]])
 - [ ] API Resources (JSON format) for every model
 - [x] CRUD `/api/categorias` (admin write) ([[008 - Categorias API]], [[030 - Simpler categorias API]])
 - [ ] CRUD `/api/equipamentos` (admin write, everyone read, search filters)
