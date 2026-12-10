@@ -5,18 +5,14 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Models\User;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    /**
-     * Issue a Sanctum token. `login` accepts the email or the username.
-     */
-    public function login(Request $request): JsonResponse
+    // POST /api/login
+    public function login(Request $request)
     {
         $data = $request->validate([
             'login' => ['required', 'string'],
@@ -24,17 +20,25 @@ class AuthController extends Controller
             'device_name' => ['nullable', 'string', 'max:255'],
         ]);
 
+        // O campo login aceita o email ou o username
         $user = User::where('email', $data['login'])
             ->orWhere('username', $data['login'])
             ->first();
 
+        // A mesma mensagem nos dois casos, para não revelar que contas existem
         if (! $user || ! Hash::check($data['password'], $user->password)) {
             throw ValidationException::withMessages([
                 'login' => ['Credenciais inválidas.'],
             ]);
         }
 
-        $token = $user->createToken($data['device_name'] ?? 'api')->plainTextToken;
+        // O nome do token identifica o dispositivo (ex.: telemóvel, Postman)
+        $deviceName = 'api';
+        if (isset($data['device_name'])) {
+            $deviceName = $data['device_name'];
+        }
+
+        $token = $user->createToken($deviceName)->plainTextToken;
 
         return response()->json([
             'token' => $token,
@@ -43,18 +47,18 @@ class AuthController extends Controller
         ]);
     }
 
-    /**
-     * Revoke the token used in this request.
-     */
-    public function logout(Request $request): Response
+    // POST /api/logout
+    public function logout()
     {
-        $request->user()->currentAccessToken()->delete();
+        // Só apaga o token deste pedido; os outros dispositivos continuam com sessão
+        auth()->user()->currentAccessToken()->delete();
 
         return response()->noContent();
     }
 
-    public function me(Request $request): UserResource
+    // GET /api/me
+    public function me()
     {
-        return new UserResource($request->user());
+        return new UserResource(auth()->user());
     }
 }
