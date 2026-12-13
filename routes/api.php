@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoriaController;
+use App\Http\Controllers\Api\DevolucaoController;
 use App\Http\Controllers\Api\EmprestimoController;
 use App\Http\Controllers\Api\EquipamentoController;
 use App\Http\Controllers\Api\ReservaController;
@@ -45,7 +46,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Cancelar uma reserva (a reserva fica na base de dados com o estado cancelada)
     Route::delete('/reservas/{reserva}', [ReservaController::class, 'destroy']);
 
-    // Só para o gestor e o administrador: aprovar e recusar reservas (RF08) e empréstimos (RF09)
+    // Só para o gestor e o administrador: aprovar e recusar reservas (RF08), registar levantamentos (RF09) e devoluções (RF10)
     Route::middleware('role:gestor,administrador')->group(function () {
         Route::post('/reservas/{reserva}/aprovar', [ReservaController::class, 'approve']);
         Route::post('/reservas/{reserva}/recusar', [ReservaController::class, 'refuse']);
@@ -58,6 +59,15 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // Registar o levantamento de uma reserva aprovada (RF09)
         Route::post('/emprestimos', [EmprestimoController::class, 'store']);
+
+        // Listar devoluções
+        Route::get('/devolucoes', [DevolucaoController::class, 'index']);
+
+        // Mostrar uma devolução
+        Route::get('/devolucoes/{devolucao}', [DevolucaoController::class, 'show']);
+
+        // Registar a devolução de um empréstimo (RF10)
+        Route::post('/devolucoes', [DevolucaoController::class, 'store']);
     });
 
     // Only the administrador writes (RF13).
