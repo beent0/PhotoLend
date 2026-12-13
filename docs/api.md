@@ -130,7 +130,7 @@ PATCH may send only the fields to change.
 
 ---
 
-## Equipamentos (RF01, RF03)
+## Equipamentos (RF02, RF03, RF14)
 
 | Method | URL | Who | Success | Errors |
 |---|---|---|---|---|
@@ -197,7 +197,7 @@ PATCH may send only the fields to change. The `state` cannot change while the eq
 
 ---
 
-## Reservas (RF04-RF08)
+## Reservas (RF04, RF05, RF08)
 
 | Method | URL | Who | Success | Errors |
 |---|---|---|---|---|
@@ -254,7 +254,7 @@ Cancels the reservation: it is **not deleted**, it stays with `state` `cancelada
 
 ---
 
-## Emprestimos (RF09, RF12)
+## Emprestimos (RF09)
 Gestor and administrador only. A loan is history: there is no `PUT`, `PATCH` or `DELETE` (`405`).
 
 | Method | URL | Who | Success | Errors |
