@@ -130,6 +130,73 @@ PATCH may send only the fields to change.
 
 ---
 
+## Equipamentos (RF01, RF03)
+
+| Method | URL | Who | Success | Errors |
+|---|---|---|---|---|
+| GET | `/equipamentos` | any authenticated user | `200` | `401`, `422` |
+| GET | `/equipamentos/{id}` | any authenticated user | `200` | `401`, `404` |
+| POST | `/equipamentos` | administrador | `201` | `401`, `403`, `422` |
+| PUT / PATCH | `/equipamentos/{id}` | administrador | `200` | `401`, `403`, `404`, `422` |
+| DELETE | `/equipamentos/{id}` | administrador | `204` | `401`, `403`, `404`, `409` |
+
+### Fields
+| Field | Rules |
+|---|---|
+| `category_id` | required, must exist |
+| `serial_number` | required, text, max 100, unique |
+| `brand` | required, text, max 100 |
+| `model` | required, text, max 100 |
+| `state` | optional, `disponivel` (default) or `inativo` |
+| `description` | optional, text, max 1000 |
+
+The administrador cannot set `emprestado` or `manutencao`: those states come from the pickup and maintenance flows. Text must be valid UTF-8, otherwise `422`.
+
+### `GET /equipamentos`
+Sorted by brand, then model, 15 per page (`?per_page=`, max 100). Each item includes its `categoria`.
+
+| Query | Effect |
+|---|---|
+| `search` | brand, model or serial number contains the text |
+| `category_id` | only that category |
+| `state` | `disponivel`, `emprestado`, `manutencao` or `inativo` |
+| `inicio` + `fim` | only equipment available for `[inicio, fim)` (RN01, RN02). Both are required together and `fim` must be after `inicio`, otherwise `422` |
+
+A `utilizador` never sees `inativo` equipment; gestor and administrador see everything.
+
+```json
+200
+{"data":[
+  {"equipment_id":3,"category_id":1,"serial_number":"SN-0001","brand":"Canon","model":"R5","state":"disponivel","description":"Corpo full frame.",
+   "categoria":{"category_id":1,"category_name":"Câmaras","description":"Câmaras fotográficas e de vídeo.","created_at":"...","updated_at":"..."},
+   "created_at":"...","updated_at":"..."}
+],"links":{...},"meta":{...}}
+```
+
+`GET /equipamentos?inicio=2026-12-10&fim=2026-12-12` → only equipment with no approved reservation or maintenance in that period.
+
+### `GET /equipamentos/{id}`
+Same item as above inside `data`. A `utilizador` asking for an `inativo` equipment gets `404`.
+
+### `POST /equipamentos`
+```json
+{"category_id":1,"serial_number":"SN-0001","brand":"Canon","model":"R5","description":"Corpo full frame."}
+```
+`201` with the created equipment (`state` is `disponivel`). Serial number already taken: `422` on `serial_number`.
+
+### `PUT|PATCH /equipamentos/{id}`
+PATCH may send only the fields to change. The `state` cannot change while the equipment is `emprestado` or `manutencao`: `422` on `state`. The other fields stay editable.
+
+### `DELETE /equipamentos/{id}`
+`204` when the equipment has no reservations and no maintenance. Otherwise:
+```json
+409
+{"message":"Não é possível apagar um equipamento com reservas ou manutenções."}
+```
+(The history stays intact.)
+
+---
+
 ## Users (RF15)
 Administrador only. Passwords are never returned.
 
