@@ -20,7 +20,7 @@ class UserTest extends TestCase
 
     private function actingAsAdmin(): User
     {
-        return $this->admin = Sanctum::actingAs(User::factory()->administrador()->create(['username' => 'admin']));
+        return $this->admin = Sanctum::actingAs(User::factory()->administrador()->create(['username' => 'admin', 'email' => 'admin@example.com']));
     }
 
     /**
