@@ -197,6 +197,63 @@ PATCH may send only the fields to change. The `state` cannot change while the eq
 
 ---
 
+## Reservas (RF04-RF08)
+
+| Method | URL | Who | Success | Errors |
+|---|---|---|---|---|
+| GET | `/reservas` | any authenticated user (own reservations; gestor and administrador see all) | `200` | `401`, `422` |
+| GET | `/reservas/{id}` | owner, gestor or administrador | `200` | `401`, `403`, `404` |
+| POST | `/reservas` | any authenticated user | `201` | `401`, `422` |
+| POST | `/reservas/{id}/aprovar` | gestor, administrador | `200` | `401`, `403`, `404`, `422` |
+| POST | `/reservas/{id}/recusar` | gestor, administrador | `200` | `401`, `403`, `404`, `422` |
+| DELETE | `/reservas/{id}` | owner, gestor or administrador | `200` | `401`, `403`, `404`, `422` |
+
+There is no `PUT` or `PATCH`: to change a reservation, cancel it and book again. States: `pendente`, `aprovada`, `recusada`, `cancelada`.
+
+### Fields (`POST /reservas`)
+| Field | Rules |
+|---|---|
+| `equipamentos` | required, list of equipment ids |
+| `start_date` | required, date, not in the past |
+| `end_date` | required, date, after `start_date` |
+| `observations` | optional, text, max 1000 |
+
+The reservation always belongs to the logged-in user and starts `pendente`: `user_id` and `state` sent by the client are ignored. The business rules (dates, equipment exists, equipment available for `[start_date, end_date)`) are in `Reserva::book()` and answer `422` on the matching field (`start_date`, `end_date`, `equipamentos`).
+
+### `GET /reservas`
+Sorted by `start_date`, newest first, 15 per page (`?per_page=`, max 100). Optional `?state=` (`pendente`, `aprovada`, `recusada`, `cancelada`). Each reservation includes its `user` and its `equipamentos`.
+
+```json
+200
+{"data":[
+  {"reservation_id":7,"user_id":3,"start_date":"2026-12-20T10:00:00.000000Z","end_date":"2026-12-22T10:00:00.000000Z","state":"pendente","observations":"Para o casamento.",
+   "user":{"user_id":3,"username":"testuser","email":"...","role":"utilizador","created_at":"..."},
+   "equipamentos":[{"equipment_id":1,"category_id":1,"serial_number":"SN-0001","brand":"Canon","model":"R5","state":"disponivel","description":"...","created_at":"...","updated_at":"..."}],
+   "created_at":"...","updated_at":"..."}
+],"links":{...},"meta":{...}}
+```
+
+### `GET /reservas/{id}`
+Same item inside `data`. Someone else's reservation: `403` (for a `utilizador`).
+
+### `POST /reservas`
+```json
+{"equipamentos":[1,2],"start_date":"2026-12-20 10:00:00","end_date":"2026-12-22 10:00:00","observations":"Para o casamento."}
+```
+`201` with the reservation (`state` is `pendente`). Equipment not available in the period:
+```json
+422
+{"message":"O equipamento Canon R5 (SN-0001) não está disponível nesse período.","errors":{"equipamentos":["O equipamento Canon R5 (SN-0001) não está disponível nesse período."]}}
+```
+
+### `POST /reservas/{id}/aprovar` and `/recusar`
+No body. Only `pendente` reservations (otherwise `422` on `state`). Approving re-checks that every equipment is still available (`422` on `equipamentos`). `200` with the reservation (`aprovada` or `recusada`).
+
+### `DELETE /reservas/{id}`
+Cancels the reservation: it is **not deleted**, it stays with `state` `cancelada`, and the response is `200` with the reservation. Only `pendente` or `aprovada` reservations that were not picked up yet (otherwise `422` on `state`).
+
+---
+
 ## Users (RF15)
 Administrador only. Passwords are never returned.
 
