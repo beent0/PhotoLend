@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoriaController;
+use App\Http\Controllers\Api\EmprestimoController;
 use App\Http\Controllers\Api\EquipamentoController;
 use App\Http\Controllers\Api\ReservaController;
 use App\Http\Controllers\Api\UserController;
@@ -44,10 +45,19 @@ Route::middleware('auth:sanctum')->group(function () {
     // Cancelar uma reserva (a reserva fica na base de dados com o estado cancelada)
     Route::delete('/reservas/{reserva}', [ReservaController::class, 'destroy']);
 
-    // Aprovar e recusar reservas só para o gestor e o administrador (RF08)
+    // Só para o gestor e o administrador: aprovar e recusar reservas (RF08) e empréstimos (RF09)
     Route::middleware('role:gestor,administrador')->group(function () {
         Route::post('/reservas/{reserva}/aprovar', [ReservaController::class, 'approve']);
         Route::post('/reservas/{reserva}/recusar', [ReservaController::class, 'refuse']);
+
+        // Listar empréstimos (RF12)
+        Route::get('/emprestimos', [EmprestimoController::class, 'index']);
+
+        // Mostrar um empréstimo
+        Route::get('/emprestimos/{emprestimo}', [EmprestimoController::class, 'show']);
+
+        // Registar o levantamento de uma reserva aprovada (RF09)
+        Route::post('/emprestimos', [EmprestimoController::class, 'store']);
     });
 
     // Only the administrador writes (RF13).
