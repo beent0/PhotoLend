@@ -339,7 +339,7 @@ Registers the return of a loan.
 ---
 
 ## Manutencoes (RF11)
-Gestor and administrador only. A maintenance is history: there is no `PUT`, `PATCH` or `DELETE` (`405`). It ends with `/terminar`.
+Gestor and administrador only. Only the motive and the end can be corrected (`PATCH`), and only a maintenance that has not started can be deleted. There is no `PUT` (`405`). It ends with `/terminar`.
 
 | Method | URL | Who | Success | Errors |
 |---|---|---|---|---|
@@ -347,6 +347,8 @@ Gestor and administrador only. A maintenance is history: there is no `PUT`, `PAT
 | GET | `/manutencoes/{id}` | gestor, administrador | `200` | `401`, `403`, `404` |
 | POST | `/manutencoes` | gestor, administrador | `201` | `401`, `403`, `422` |
 | POST | `/manutencoes/{id}/terminar` | gestor, administrador | `200` | `401`, `403`, `404`, `422` |
+| PATCH | `/manutencoes/{id}` | gestor, administrador | `200` | `401`, `403`, `404`, `422` |
+| DELETE | `/manutencoes/{id}` | gestor, administrador | `204` | `401`, `403`, `404`, `409` |
 
 ### Fields (`POST /manutencoes`)
 | Field | Rules |
@@ -382,6 +384,19 @@ Schedules a maintenance.
 
 ### `POST /manutencoes/{id}/terminar`
 Ends the maintenance now (no body). `200` with the maintenance; the equipment becomes `disponivel` unless another maintenance is still open. Errors (`422`): already ended (error on `end_date`) or not started yet (error on `start_date`).
+
+### `PATCH /manutencoes/{id}`
+Corrects a maintenance that has not ended. Only `motive` and `end_date` (`null` = open-ended); `equipment_id` and `start_date` are ignored because they would rewrite the past.
+```json
+{"motive":"Limpeza do sensor.","end_date":"2026-12-20 10:00:00"}
+```
+`200` with the maintenance. Errors (`422`): invalid format, a maintenance already ended, an `end_date` not after `start_date`, not in the future (to end now use `/terminar`), or with an approved reservation of that equipment in the longer period. All of them on `end_date`.
+
+### `DELETE /manutencoes/{id}`
+`204`, only if the maintenance has not started yet (scheduled by mistake). Otherwise `409`:
+```json
+{"message":"Só é possível apagar uma manutenção que ainda não começou."}
+```
 
 ---
 
