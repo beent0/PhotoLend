@@ -216,14 +216,119 @@ class ManutencaoTest extends TestCase
             ->assertJsonValidationErrors('start_date');
     }
 
-    public function test_there_is_no_update_or_delete(): void
+    // ---- Corrigir ----
+
+    public function test_patch_corrects_the_motive_and_moves_the_end(): void
     {
-        Sanctum::actingAs(User::factory()->administrador()->create());
+        Sanctum::actingAs(User::factory()->gestor()->create());
+        $manutencao = Manutencao::factory()->create(['start_date' => now()->subDay(), 'end_date' => now()->addDays(2), 'motive' => 'Limpza']);
+        $novoFim = now()->addDays(5)->startOfSecond();
+
+        $this->patchJson("/api/manutencoes/{$manutencao->maintenance_id}", ['motive' => 'Limpeza', 'end_date' => $novoFim->toDateTimeString()])
+            ->assertOk()
+            ->assertJsonPath('data.motive', 'Limpeza');
+
+        $this->assertDatabaseHas('manutencoes', ['maintenance_id' => $manutencao->maintenance_id, 'motive' => 'Limpeza']);
+        $this->assertTrue($manutencao->fresh()->end_date->equalTo($novoFim));
+    }
+
+    public function test_patch_can_make_the_maintenance_open_ended(): void
+    {
+        Sanctum::actingAs(User::factory()->gestor()->create());
+        $manutencao = Manutencao::factory()->create(['start_date' => now()->subDay(), 'end_date' => now()->addDays(2)]);
+
+        $this->patchJson("/api/manutencoes/{$manutencao->maintenance_id}", ['end_date' => null])
+            ->assertOk()
+            ->assertJsonPath('data.end_date', null);
+    }
+
+    public function test_patch_ignores_equipment_and_start(): void
+    {
+        Sanctum::actingAs(User::factory()->gestor()->create());
+        $manutencao = Manutencao::factory()->create(['start_date' => now()->subDay(), 'end_date' => now()->addDays(2)]);
+        $outro = Equipamento::factory()->create();
+
+        $this->patchJson("/api/manutencoes/{$manutencao->maintenance_id}", ['equipment_id' => $outro->equipment_id, 'start_date' => now()->toDateTimeString(), 'motive' => 'Novo'])
+            ->assertOk();
+
+        $this->assertSame($manutencao->equipment_id, $manutencao->fresh()->equipment_id);
+        $this->assertTrue($manutencao->fresh()->start_date->equalTo($manutencao->start_date));
+    }
+
+    public function test_patch_validates_the_format(): void
+    {
+        Sanctum::actingAs(User::factory()->gestor()->create());
+        $manutencao = Manutencao::factory()->create();
+
+        $this->patchJson("/api/manutencoes/{$manutencao->maintenance_id}", ['motive' => '', 'end_date' => 'amanhã'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['motive', 'end_date']);
+    }
+
+    public function test_patch_follows_the_model_rules(): void
+    {
+        Sanctum::actingAs(User::factory()->gestor()->create());
+        $manutencao = Manutencao::factory()->create(['start_date' => now()->subDay(), 'end_date' => now()->addDays(2)]);
+        $url = "/api/manutencoes/{$manutencao->maintenance_id}";
+
+        // fim antes do início
+        $this->patchJson($url, ['end_date' => now()->subDays(2)->toDateTimeString()])->assertUnprocessable()->assertJsonValidationErrors('end_date');
+
+        // fim já passado: para terminar usa-se /terminar
+        $this->patchJson($url, ['end_date' => now()->subHour()->toDateTimeString()])->assertUnprocessable()->assertJsonValidationErrors('end_date');
+
+        // reserva aprovada no período alargado
+        $reserva = Reserva::factory()->create(['state' => 'aprovada', 'start_date' => now()->addDays(4), 'end_date' => now()->addDays(6)]);
+        $reserva->equipamentos()->attach($manutencao->equipment_id);
+        $this->patchJson($url, ['end_date' => now()->addDays(5)->toDateTimeString()])->assertUnprocessable()->assertJsonValidationErrors('end_date');
+        $this->patchJson($url, ['end_date' => null])->assertUnprocessable()->assertJsonValidationErrors('end_date');
+
+        // já terminada
+        $terminada = Manutencao::factory()->create(['start_date' => now()->subDays(3), 'end_date' => now()->subDay()]);
+        $this->patchJson("/api/manutencoes/{$terminada->maintenance_id}", ['motive' => 'Novo'])->assertUnprocessable()->assertJsonValidationErrors('end_date');
+    }
+
+    // ---- Apagar ----
+
+    public function test_delete_removes_a_maintenance_that_has_not_started(): void
+    {
+        Sanctum::actingAs(User::factory()->gestor()->create());
+        $manutencao = Manutencao::factory()->create(['start_date' => now()->addDays(2), 'end_date' => now()->addDays(4)]);
+
+        $this->deleteJson("/api/manutencoes/{$manutencao->maintenance_id}")->assertNoContent();
+
+        $this->assertDatabaseMissing('manutencoes', ['maintenance_id' => $manutencao->maintenance_id]);
+    }
+
+    public function test_delete_is_refused_once_the_maintenance_started(): void
+    {
+        Sanctum::actingAs(User::factory()->gestor()->create());
+        $emCurso = Manutencao::factory()->create(['start_date' => now()->subDay(), 'end_date' => null]);
+        $terminada = Manutencao::factory()->create(['start_date' => now()->subDays(3), 'end_date' => now()->subDay()]);
+
+        $this->deleteJson("/api/manutencoes/{$emCurso->maintenance_id}")->assertStatus(409);
+        $this->deleteJson("/api/manutencoes/{$terminada->maintenance_id}")->assertStatus(409);
+
+        $this->assertDatabaseCount('manutencoes', 2);
+    }
+
+    public function test_utilizador_cannot_patch_or_delete(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
         $manutencao = Manutencao::factory()->create();
         $url = "/api/manutencoes/{$manutencao->maintenance_id}";
 
-        $this->putJson($url, [])->assertStatus(405);
-        $this->patchJson($url, [])->assertStatus(405);
-        $this->deleteJson($url)->assertStatus(405);
+        $this->patchJson($url, ['motive' => 'Novo'])->assertForbidden();
+        $this->deleteJson($url)->assertForbidden();
+
+        $this->assertDatabaseCount('manutencoes', 1);
+    }
+
+    public function test_put_is_not_allowed(): void
+    {
+        Sanctum::actingAs(User::factory()->administrador()->create());
+        $manutencao = Manutencao::factory()->create();
+
+        $this->putJson("/api/manutencoes/{$manutencao->maintenance_id}", [])->assertStatus(405);
     }
 }

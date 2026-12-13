@@ -4,12 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreManutencaoRequest;
+use App\Http\Requests\UpdateManutencaoRequest;
 use App\Http\Resources\ManutencaoResource;
 use App\Models\Equipamento;
 use App\Models\Manutencao;
 use Illuminate\Http\Request;
 
-// RF11: só o gestor e o administrador (ver routes/api.php). As manutenções são histórico: sem editar nem apagar.
+// RF11: só o gestor e o administrador (ver routes/api.php). Só se corrige o motivo e o fim, e só se apaga uma que ainda não começou.
 class ManutencaoController extends Controller
 {
     // GET /api/manutencoes?equipment_id=...&per_page=...
@@ -60,5 +61,30 @@ class ManutencaoController extends Controller
         $manutencao->load('equipamento');
 
         return new ManutencaoResource($manutencao);
+    }
+
+    // PATCH /api/manutencoes/{manutencao}: só motive e end_date
+    public function update(UpdateManutencaoRequest $request, Manutencao $manutencao)
+    {
+        // As regras estão no modelo e dão 422 se falharem
+        $manutencao->updateDetails($request->validated());
+        $manutencao->load('equipamento');
+
+        return new ManutencaoResource($manutencao);
+    }
+
+    // DELETE /api/manutencoes/{manutencao}
+    public function destroy(Manutencao $manutencao)
+    {
+        // A regra está no modelo; aqui só se traduz para 409
+        if (! $manutencao->canBeDeleted()) {
+            return response()->json([
+                'message' => 'Só é possível apagar uma manutenção que ainda não começou.',
+            ], 409);
+        }
+
+        $manutencao->delete();
+
+        return response()->noContent();
     }
 }

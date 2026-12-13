@@ -81,6 +81,12 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // Terminar uma manutenção (RF11)
         Route::post('/manutencoes/{manutencao}/terminar', [ManutencaoController::class, 'finish']);
+
+        // Corrigir o motivo ou o fim de uma manutenção (só PATCH: o resto não se altera)
+        Route::patch('/manutencoes/{manutencao}', [ManutencaoController::class, 'update']);
+
+        // Apagar uma manutenção que ainda não começou
+        Route::delete('/manutencoes/{manutencao}', [ManutencaoController::class, 'destroy']);
     });
 
     // Only the administrador writes (RF13).
