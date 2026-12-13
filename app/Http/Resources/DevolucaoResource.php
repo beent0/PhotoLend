@@ -20,6 +20,8 @@ class DevolucaoResource extends JsonResource
             'returned_at' => $this->returned_at,
             'final_state' => $this->final_state,
             'observations' => $this->observations,
+            // Only present when the controller loaded the relation.
+            'emprestimo' => new EmprestimoResource($this->whenLoaded('emprestimo')),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
