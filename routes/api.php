@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\CategoriaController;
 use App\Http\Controllers\Api\DevolucaoController;
 use App\Http\Controllers\Api\EmprestimoController;
 use App\Http\Controllers\Api\EquipamentoController;
+use App\Http\Controllers\Api\ManutencaoController;
 use App\Http\Controllers\Api\ReservaController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
@@ -46,7 +47,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Cancelar uma reserva (a reserva fica na base de dados com o estado cancelada)
     Route::delete('/reservas/{reserva}', [ReservaController::class, 'destroy']);
 
-    // Só para o gestor e o administrador: aprovar e recusar reservas (RF08), registar levantamentos (RF09) e devoluções (RF10)
+    // Só para o gestor e o administrador: aprovar e recusar reservas (RF08), registar levantamentos (RF09), devoluções (RF10) e manutenções (RF11)
     Route::middleware('role:gestor,administrador')->group(function () {
         Route::post('/reservas/{reserva}/aprovar', [ReservaController::class, 'approve']);
         Route::post('/reservas/{reserva}/recusar', [ReservaController::class, 'refuse']);
@@ -68,6 +69,24 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // Registar a devolução de um empréstimo (RF10)
         Route::post('/devolucoes', [DevolucaoController::class, 'store']);
+
+        // Listar manutenções
+        Route::get('/manutencoes', [ManutencaoController::class, 'index']);
+
+        // Mostrar uma manutenção
+        Route::get('/manutencoes/{manutencao}', [ManutencaoController::class, 'show']);
+
+        // Agendar uma manutenção (RF11)
+        Route::post('/manutencoes', [ManutencaoController::class, 'store']);
+
+        // Terminar uma manutenção (RF11)
+        Route::post('/manutencoes/{manutencao}/terminar', [ManutencaoController::class, 'finish']);
+
+        // Corrigir o motivo ou o fim de uma manutenção (só PATCH: o resto não se altera)
+        Route::patch('/manutencoes/{manutencao}', [ManutencaoController::class, 'update']);
+
+        // Apagar uma manutenção que ainda não começou
+        Route::delete('/manutencoes/{manutencao}', [ManutencaoController::class, 'destroy']);
     });
 
     // Only the administrador writes (RF13).
