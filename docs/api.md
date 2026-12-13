@@ -338,6 +338,53 @@ Registers the return of a loan.
 
 ---
 
+## Manutencoes (RF11)
+Gestor and administrador only. A maintenance is history: there is no `PUT`, `PATCH` or `DELETE` (`405`). It ends with `/terminar`.
+
+| Method | URL | Who | Success | Errors |
+|---|---|---|---|---|
+| GET | `/manutencoes` | gestor, administrador | `200` | `401`, `403`, `422` |
+| GET | `/manutencoes/{id}` | gestor, administrador | `200` | `401`, `403`, `404` |
+| POST | `/manutencoes` | gestor, administrador | `201` | `401`, `403`, `422` |
+| POST | `/manutencoes/{id}/terminar` | gestor, administrador | `200` | `401`, `403`, `404`, `422` |
+
+### Fields (`POST /manutencoes`)
+| Field | Rules |
+|---|---|
+| `equipment_id` | required, must exist |
+| `motive` | required, text, max 255 |
+| `start_date` | required, date |
+| `end_date` | optional, date; without it the maintenance stays open |
+
+Text must be valid UTF-8, otherwise `422`.
+
+### `GET /manutencoes`
+Sorted by `start_date`, newest first, 15 per page (`?per_page=`, max 100). Optional `?equipment_id=`. Each maintenance includes its `equipamento`.
+
+```json
+200
+{"data":[
+  {"maintenance_id":3,"equipment_id":5,"start_date":"2026-12-13T10:00:00.000000Z","end_date":null,"motive":"Limpeza do sensor.",
+   "equipamento":{"equipment_id":5,"brand":"Canon","state":"manutencao","...":"..."},
+   "created_at":"...","updated_at":"..."}
+],"links":{...},"meta":{...}}
+```
+
+### `GET /manutencoes/{id}`
+Same item inside `data`.
+
+### `POST /manutencoes`
+Schedules a maintenance.
+```json
+{"equipment_id":5,"motive":"Limpeza do sensor.","start_date":"2026-12-13 10:00:00","end_date":"2026-12-16 10:00:00"}
+```
+`201` with the maintenance. If it starts now or in the past, the equipment becomes `manutencao`; a future one only blocks its period. Errors (`422`): missing fields, unknown `equipment_id`, an `end_date` not after `start_date` (error on `end_date`), or an approved reservation of that equipment in the period (error on `start_date`).
+
+### `POST /manutencoes/{id}/terminar`
+Ends the maintenance now (no body). `200` with the maintenance; the equipment becomes `disponivel` unless another maintenance is still open. Errors (`422`): already ended (error on `end_date`) or not started yet (error on `start_date`).
+
+---
+
 ## Users (RF15)
 Administrador only. Passwords are never returned.
 
