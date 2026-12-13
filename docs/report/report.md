@@ -297,18 +297,49 @@ Capturas de ecrã esperadas em `screenshots/` (os ficheiros ainda não existem):
 
 ## 9. API RESTful
 
-Documentação completa: [../api.md](../api.md).
+Documentação completa, endpoint a endpoint, com campos, exemplos e erros: [../api.md](../api.md).
 
-Resumo (de `routes/api.php` e `docs/api.md`):
+A API é REST, devolve JSON e está em `routes/api.php` (prefixo `/api`). O utilizador faz `POST /api/login`, recebe um token (Laravel Sanctum) e envia-o em todos os outros pedidos no cabeçalho `Authorization: Bearer <token>`. O acesso depende do papel (RNF04): `utilizador`, `gestor` e `administrador`.
 
-- Base `/api`, JSON; autenticação por token Bearer (Sanctum) obtido em `POST /api/login`.
-- Rotas: `POST /login`, `GET /me`, `POST /logout`; `categorias` (leitura para qualquer utilizador autenticado, escrita só administrador); `users` (CRUD só administrador).
-- Códigos de estado usados: 200, 201, 204, 401, 403, 404, 409, 422, 429.
-- Limite de 60 pedidos/min por IP; no `/login` também 5 tentativas/min.
+### Recursos
 
-Ainda não existem rotas de API para `equipamentos`, `reservas`, `emprestimos`, `devolucoes` e `manutencoes`.
+| Recurso | Quem acede | Operações | Requisitos |
+|---|---|---|---|
+| `categorias` | qualquer utilizador autenticado lê; só o administrador escreve | listar, ver, criar, atualizar, apagar | RF13 |
+| `equipamentos` | qualquer utilizador autenticado lê; só o administrador escreve | listar (pesquisa por texto, categoria, estado e disponibilidade num intervalo), ver, criar, atualizar, apagar | RF02, RF03, RF14 |
+| `reservas` | o utilizador vê e cria as suas; o gestor e o administrador veem todas | listar, ver, criar, cancelar, aprovar, recusar | RF04, RF05, RF08 |
+| `emprestimos` | gestor e administrador | listar, ver, registar o levantamento | RF09 |
+| `devolucoes` | gestor e administrador | listar, ver, registar a devolução | RF10 |
+| `manutencoes` | gestor e administrador | listar, ver, agendar, corrigir o motivo ou o fim, terminar, apagar (só se ainda não começou) | RF11 |
+| `users` | administrador | listar, ver, criar, atualizar (incluindo o papel), apagar | RF15 |
+| `/login`, `/me`, `/logout` | qualquer pessoa (login) ou utilizador autenticado | iniciar sessão, ver o próprio utilizador, terminar sessão | RF01 |
 
-> **TODO (Yuri):** completar com os restantes recursos da API, exemplos de pedidos e resposta, coleção Postman (se existir), e explicar o estado de cada recurso.
+### Decisões
+
+- **As regras de negócio estão nos modelos**, e não nos controladores. Por exemplo `Reserva::book()`, `Reserva::approve()`, `Emprestimo::registerReturn()` e `Equipamento::startMaintenance()`. A Web e a API chamam o mesmo código, por isso não há regras duplicadas. O controlador só trata do pedido e da resposta.
+- **A validação tem duas partes.** O Form Request verifica o formato dos campos (obrigatório, tipo, tamanho). As regras do domínio (equipamento disponível, fim depois do início, reserva ainda não levantada) estão no modelo e, se falharem, a API responde `422` com a mensagem no campo certo.
+- **Só existem as operações que fazem sentido.** Uma reserva cancela-se (fica com o estado `cancelada`) e não se apaga. Um levantamento e uma devolução são factos registados, por isso não se editam nem se apagam. Uma manutenção pode ter o motivo ou o fim corrigidos, e só se apaga se ainda não começou, para não perder o histórico do equipamento.
+- **Segurança.** Token por utilizador, middleware de papéis nas rotas (RNF04), limite de 60 pedidos por minuto por IP e de 5 tentativas de login por minuto (RNF07). O papel (`role`) não pode ser atribuído por um pedido normal; só o administrador o altera em `/users`.
+- **Respostas.** As listas, exceto a das categorias, são paginadas (15 por página, `?per_page=` até 100) e têm filtros próprios de cada recurso. Códigos usados: 200, 201, 204, 401, 403, 404, 409, 422 e 429.
+
+### Exemplo
+
+Um utilizador reserva um equipamento que já está reservado nesse período (RN01):
+
+```
+POST /api/reservas
+{"equipamentos":[1],"start_date":"2026-12-20 10:00:00","end_date":"2026-12-22 10:00:00"}
+
+422
+{"message":"O equipamento Canon R5 (SN-0001) não está disponível nesse período.",
+ "errors":{"equipamentos":["O equipamento Canon R5 (SN-0001) não está disponível nesse período."]}}
+```
+
+Com um equipamento livre, a resposta é `201` com a reserva em estado `pendente`.
+
+### Testes
+
+Cada recurso tem um ficheiro de testes em `tests/Feature/Api/` (autenticação, categorias, equipamentos, reservas, empréstimos, devoluções, manutenções e users). Os testes fazem pedidos HTTP reais à API com um utilizador de cada papel e verificam o código e o JSON da resposta, incluindo os casos de acesso recusado (`401` e `403`) e de validação (`422`). Correm no GitHub Actions em cada pull request. Não foi criada uma coleção Postman: os testes e o `docs/api.md` cobrem todos os endpoints.
 
 ## 10. Testes
 
