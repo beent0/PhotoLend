@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoriaController;
 use App\Http\Controllers\Api\EquipamentoController;
+use App\Http\Controllers\Api\ReservaController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,24 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Mostrar um equipamento
     Route::get('/equipamentos/{equipamento}', [EquipamentoController::class, 'show']);
+
+    // Listar reservas (o utilizador vê as suas, o gestor e o administrador veem todas)
+    Route::get('/reservas', [ReservaController::class, 'index']);
+
+    // Mostrar uma reserva
+    Route::get('/reservas/{reserva}', [ReservaController::class, 'show']);
+
+    // Criar uma reserva (qualquer utilizador, em nome próprio)
+    Route::post('/reservas', [ReservaController::class, 'store']);
+
+    // Cancelar uma reserva (a reserva fica na base de dados com o estado cancelada)
+    Route::delete('/reservas/{reserva}', [ReservaController::class, 'destroy']);
+
+    // Aprovar e recusar reservas só para o gestor e o administrador (RF08)
+    Route::middleware('role:gestor,administrador')->group(function () {
+        Route::post('/reservas/{reserva}/aprovar', [ReservaController::class, 'approve']);
+        Route::post('/reservas/{reserva}/recusar', [ReservaController::class, 'refuse']);
+    });
 
     // Only the administrador writes (RF13).
     Route::middleware('role:administrador')->group(function () {
