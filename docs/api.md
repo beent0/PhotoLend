@@ -254,6 +254,46 @@ Cancels the reservation: it is **not deleted**, it stays with `state` `cancelada
 
 ---
 
+## Emprestimos (RF09, RF12)
+Gestor and administrador only. A loan is history: there is no `PUT`, `PATCH` or `DELETE` (`405`).
+
+| Method | URL | Who | Success | Errors |
+|---|---|---|---|---|
+| GET | `/emprestimos` | gestor, administrador | `200` | `401`, `403`, `422` |
+| GET | `/emprestimos/{id}` | gestor, administrador | `200` | `401`, `403`, `404` |
+| POST | `/emprestimos` | gestor, administrador | `201` | `401`, `403`, `422` |
+
+### `GET /emprestimos`
+Sorted by `picked_up_at`, newest first, 15 per page (`?per_page=`, max 100). Each loan includes its `reserva` (with `user` and `equipamentos`), the `manager` (who registered the pickup) and the `devolucao`, which is `null` until the return.
+
+| Query | Effect |
+|---|---|
+| `em_curso=1` | only loans not returned yet |
+| `atrasados=1` | only loans not returned whose reservation already ended (RN07) |
+
+```json
+200
+{"data":[
+  {"loan_id":4,"reservation_id":7,"manager_id":2,"picked_up_at":"2026-12-20T10:05:00.000000Z",
+   "reserva":{"reservation_id":7,"user_id":3,"start_date":"...","end_date":"...","state":"aprovada","observations":null,"user":{...},"equipamentos":[{...}],"created_at":"...","updated_at":"..."},
+   "manager":{"user_id":2,"username":"gestor","email":"...","role":"gestor","created_at":"..."},
+   "devolucao":null,
+   "created_at":"...","updated_at":"..."}
+],"links":{...},"meta":{...}}
+```
+
+### `GET /emprestimos/{id}`
+Same item inside `data`.
+
+### `POST /emprestimos`
+Registers the pickup of an approved reservation: creates the loan, with the logged-in user as `manager`, and marks the equipment as `emprestado`.
+```json
+{"reservation_id":7}
+```
+`201` with the loan. Errors (`422`): missing or unknown `reservation_id`; a reservation that is not `aprovada` or was already picked up (error on `state`).
+
+---
+
 ## Users (RF15)
 Administrador only. Passwords are never returned.
 
