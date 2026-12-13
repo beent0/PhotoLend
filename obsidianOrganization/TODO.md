@@ -111,7 +111,7 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 ## Yuri — API
 - [x] `php artisan install:api` (Sanctum + `routes/api.php`) ([[004 - API base (Sanctum auth)]])
 - [x] Login endpoint returning a token; all other routes behind `auth:sanctum` + role middleware (RNF04) ([[032 - Simpler auth API]])
-- [ ] API Resources (JSON format) for every model
+- [x] API Resources (JSON format) for every model (one per model in `app/Http/Resources`)
 - [x] CRUD `/api/categorias` (admin write) ([[008 - Categorias API]], [[030 - Simpler categorias API]])
 - [x] CRUD `/api/equipamentos` (admin write, everyone read, search filters) ([[033 - Equipamentos API]])
 - [x] CRUD `/api/reservas` (user own, gestor all) + approve/refuse/cancel ([[034 - Reservas API]])
@@ -120,8 +120,8 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 - [x] CRUD `/api/manutencoes` (gestor) ([[037 - Manutencoes API]])
 - [x] `/api/users` (admin) + change role ([[009 - Users API]], [[031 - Simpler users API]])
 - [x] Rate limiting: 60 req/min per IP (RNF07)
-- [ ] API documentation for every endpoint (RNF13) — started in `docs/api.md` (auth, categorias, users); add each new resource
-- [ ] Postman collection or feature tests for each endpoint
+- [x] API documentation for every endpoint (RNF13) in `docs/api.md`
+- [x] Postman collection or feature tests for each endpoint (feature tests in `tests/Feature/Api`)
 
 ## Delivery PDF (11-12) — all
 - [ ] Problem analysis, requirements, domain model, database model — update from P1 report — João
