@@ -164,6 +164,7 @@ class EquipamentoTest extends TestCase
 
         $this->postJson('/api/equipamentos', $this->validPayload())->assertForbidden();
         $this->putJson($url, ['brand' => 'Outra'])->assertForbidden();
+        $this->patchJson($url, ['brand' => 'Outra'])->assertForbidden();
         $this->deleteJson($url)->assertForbidden();
 
         $this->assertDatabaseCount('equipamentos', 1);
