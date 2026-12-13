@@ -294,6 +294,50 @@ Registers the pickup of an approved reservation: creates the loan, with the logg
 
 ---
 
+## Devolucoes (RF10)
+Gestor and administrador only. A return is history: there is no `PUT`, `PATCH` or `DELETE` (`405`).
+
+| Method | URL | Who | Success | Errors |
+|---|---|---|---|---|
+| GET | `/devolucoes` | gestor, administrador | `200` | `401`, `403`, `422` |
+| GET | `/devolucoes/{id}` | gestor, administrador | `200` | `401`, `403`, `404` |
+| POST | `/devolucoes` | gestor, administrador | `201` | `401`, `403`, `422` |
+
+### Fields (`POST /devolucoes`)
+| Field | Rules |
+|---|---|
+| `loan_id` | required, must exist |
+| `final_state` | required: `bom`, `danificado` or `incompleto` |
+| `observations` | optional, text, max 1000 |
+
+Text must be valid UTF-8, otherwise `422`.
+
+### `GET /devolucoes`
+Sorted by `returned_at`, newest first, 15 per page (`?per_page=`, max 100). Optional `?final_state=` (`bom`, `danificado` or `incompleto`). Each return includes its `emprestimo`, and the loan includes its `reserva` with the `user` and the `equipamentos`.
+
+```json
+200
+{"data":[
+  {"return_id":2,"loan_id":4,"returned_at":"2026-12-22T09:30:00.000000Z","final_state":"bom","observations":"Tudo certo.",
+   "emprestimo":{"loan_id":4,"reservation_id":7,"manager_id":2,"picked_up_at":"...",
+     "reserva":{"reservation_id":7,"user_id":3,"state":"aprovada","user":{...},"equipamentos":[{...}],"...":"..."},
+     "created_at":"...","updated_at":"..."},
+   "created_at":"...","updated_at":"..."}
+],"links":{...},"meta":{...}}
+```
+
+### `GET /devolucoes/{id}`
+Same item inside `data`.
+
+### `POST /devolucoes`
+Registers the return of a loan.
+```json
+{"loan_id":4,"final_state":"bom","observations":"Tudo certo."}
+```
+`201` with the return. The equipment of the reservation becomes `disponivel`; with `final_state` `danificado` it goes to `manutencao` and an open maintenance is created. Errors (`422`): missing or unknown `loan_id`, missing `final_state`, a `final_state` that is not one of the three (error on `final_state`), or a loan that was already returned (error on `state`).
+
+---
+
 ## Users (RF15)
 Administrador only. Passwords are never returned.
 
