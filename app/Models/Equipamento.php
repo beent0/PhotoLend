@@ -125,6 +125,14 @@ class Equipamento extends Model
     }
 
     /**
+     * An equipment with reservations or maintenance keeps its history, so it cannot be deleted.
+     */
+    public function canBeDeleted(): bool
+    {
+        return ! $this->reservas()->exists() && ! $this->manutencoes()->exists();
+    }
+
+    /**
      * @return BelongsTo<Categoria, $this>
      */
     public function categoria(): BelongsTo
