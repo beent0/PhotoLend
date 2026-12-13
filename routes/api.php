@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoriaController;
+use App\Http\Controllers\Api\EquipamentoController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +25,12 @@ Route::middleware('auth:sanctum')->group(function () {
     // Mostrar uma categoria
     Route::get('/categorias/{categoria}', [CategoriaController::class, 'show']);
 
+    // Listar equipamentos (qualquer utilizador autenticado)
+    Route::get('/equipamentos', [EquipamentoController::class, 'index']);
+
+    // Mostrar um equipamento
+    Route::get('/equipamentos/{equipamento}', [EquipamentoController::class, 'show']);
+
     // Only the administrador writes (RF13).
     Route::middleware('role:administrador')->group(function () {
         // Criar uma categoria
@@ -35,6 +42,16 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // Apagar uma categoria
         Route::delete('/categorias/{categoria}', [CategoriaController::class, 'destroy']);
+
+        // Criar um equipamento
+        Route::post('/equipamentos', [EquipamentoController::class, 'store']);
+
+        // Atualizar um equipamento (PATCH pode enviar só os campos a mudar)
+        Route::put('/equipamentos/{equipamento}', [EquipamentoController::class, 'update']);
+        Route::patch('/equipamentos/{equipamento}', [EquipamentoController::class, 'update']);
+
+        // Apagar um equipamento
+        Route::delete('/equipamentos/{equipamento}', [EquipamentoController::class, 'destroy']);
 
         // Listar utilizadores (RF15)
         Route::get('/users', [UserController::class, 'index']);
