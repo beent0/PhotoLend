@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -28,5 +29,8 @@ class AppServiceProvider extends ServiceProvider
         // Slows down password guessing on the login endpoint.
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)
             ->by(mb_strtolower((string) $request->input('login')).'|'.$request->ip()));
+
+        // Web pages in Portuguese: /admin/categorias/criar instead of /create (#37, #38).
+        Route::resourceVerbs(['create' => 'criar', 'edit' => 'editar']);
     }
 }
