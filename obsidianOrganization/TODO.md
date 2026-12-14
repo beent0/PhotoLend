@@ -129,6 +129,7 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 - [ ] Main implementation decisions (date model, overlap rule, roles, business rules in models) — João
 - [ ] Web interface section with screenshots — Manuel
 - [x] API section + link to docs — Yuri ([[038 - Report API section]])
+- [x] API parts of sections 3, 7 and 10 match the code; `docs/api.md` as Annex A — Yuri ([[039 - Report API sync]])
 - [ ] **Contribution of each member** (mandatory) — all
 - [ ] Fix report numbering: RNF14 missing, RF16 not defined (define RF16 = REST API CRUD)
 - [ ] Mark out-of-scope RNFs (see below)

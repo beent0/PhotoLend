@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
-// RF01/RF03: qualquer utilizador lê, só o administrador escreve (ver routes/api.php).
+// RF02, RF03, RF14: qualquer utilizador lê, só o administrador escreve (ver routes/api.php).
 class EquipamentoController extends Controller
 {
     // GET /api/equipamentos?search=...&category_id=...&state=...&inicio=...&fim=...&per_page=...

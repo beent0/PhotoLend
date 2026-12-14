@@ -45,22 +45,22 @@ Três papéis, guardados no campo `role` da tabela `users` (enum `App\Enums\Role
 | Id | Requisito | Estado | Onde no código |
 |---|---|---|---|
 | RF01 | Registar-se, iniciar e terminar sessão. | implementado | Web: Breeze (`routes/auth.php`); API: `POST /api/login`, `POST /api/logout` |
-| RF02 | Consultar o catálogo de equipamentos e pesquisar por nome, marca ou categoria. | não encontrado | `/catalogo` é uma página "em construção" (`routes/web.php`) |
-| RF03 | Ver o estado de cada equipamento e verificar a disponibilidade para um intervalo de datas. | parcial | `Equipamento::isAvailable()`; sem página nem API |
-| RF04 | Criar uma reserva escolhendo um ou mais equipamentos e o período. | parcial | `Reserva::book()`; sem página nem API |
-| RF05 | Consultar as suas reservas e o respetivo estado, e cancelar reservas ainda não levantadas. | parcial | `Reserva::cancel()`; `/reservas` em construção |
+| RF02 | Consultar o catálogo de equipamentos e pesquisar por nome, marca ou categoria. | parcial | API: `GET /api/equipamentos` (`?search=`, `?category_id=`); Web `/catalogo` é uma página "em construção" (`routes/web.php`) |
+| RF03 | Ver o estado de cada equipamento e verificar a disponibilidade para um intervalo de datas. | parcial | `Equipamento::isAvailable()`; API: `GET /api/equipamentos?inicio=&fim=` e `?state=`; sem página |
+| RF04 | Criar uma reserva escolhendo um ou mais equipamentos e o período. | parcial | `Reserva::book()`; API: `POST /api/reservas`; sem página |
+| RF05 | Consultar as suas reservas e o respetivo estado, e cancelar reservas ainda não levantadas. | parcial | `Reserva::cancel()`; API: `GET /api/reservas`, `DELETE /api/reservas/{id}` (cancela); `/reservas` em construção |
 | RF06 | Consultar o histórico dos seus empréstimos e devoluções. | não encontrado | `/historico` em construção; nenhuma consulta no código |
 | RF07 | Ver o seu dashboard, com reservas ativas, próximas devoluções e histórico. | parcial | `Reserva::scopeActive()`; `dashboard` é a vista por omissão do Breeze. TODO: confirmar |
-| RF08 | Ver todas as reservas e aprová-las ou recusá-las. | parcial | `Reserva::approve()`, `refuse()`; `/gestao/reservas` em construção |
-| RF09 | Registar o levantamento de uma reserva aprovada (cria o empréstimo). | parcial | `Reserva::pickUp()`; `/gestao/emprestimos` em construção |
-| RF10 | Registar a devolução, indicando data e estado final do material. | parcial | `Emprestimo::registerReturn()`; sem página nem API |
-| RF11 | Registar períodos de manutenção, o que torna o equipamento indisponível nesse intervalo. | parcial | `Equipamento::startMaintenance()`, `Manutencao::finish()`; `/gestao/manutencoes` em construção |
-| RF12 | Ver o dashboard de gestão: equipamentos por estado, empréstimos em curso e atrasos. | parcial | `Equipamento::countByState()`, `Emprestimo::scopeOngoing()`, `scopeOverdue()`; `/gestao/painel` em construção |
+| RF08 | Ver todas as reservas e aprová-las ou recusá-las. | parcial | `Reserva::approve()`, `refuse()`; API: `POST /api/reservas/{id}/aprovar` e `/recusar`; `/gestao/reservas` em construção |
+| RF09 | Registar o levantamento de uma reserva aprovada (cria o empréstimo). | parcial | `Reserva::pickUp()`; API: `POST /api/emprestimos`; `/gestao/emprestimos` em construção |
+| RF10 | Registar a devolução, indicando data e estado final do material. | parcial | `Emprestimo::registerReturn()`; API: `POST /api/devolucoes`; sem página |
+| RF11 | Registar períodos de manutenção, o que torna o equipamento indisponível nesse intervalo. | parcial | `Equipamento::startMaintenance()`, `Manutencao::finish()`; API: `/api/manutencoes` (agendar, corrigir, terminar, apagar); `/gestao/manutencoes` em construção |
+| RF12 | Ver o dashboard de gestão: equipamentos por estado, empréstimos em curso e atrasos. | parcial | `Equipamento::countByState()`, `Emprestimo::scopeOngoing()`, `scopeOverdue()`; API: `GET /api/emprestimos?em_curso=1` e `?atrasados=1`; `/gestao/painel` em construção |
 | RF13 | Gerir categorias (criar, listar, editar, apagar). | parcial | API: `/api/categorias` (CRUD, escrita só administrador); Web `/admin/categorias` em construção |
-| RF14 | Gerir equipamentos (criar, listar, editar, apagar). | não encontrado | Só o modelo `Equipamento`; sem controlador nem rotas; `/admin/equipamentos` em construção |
+| RF14 | Gerir equipamentos (criar, listar, editar, apagar). | parcial | API: `/api/equipamentos` (CRUD, escrita só administrador); Web `/admin/equipamentos` em construção |
 | RF15 | Gerir utilizadores e atribuir-lhes papéis. | parcial | API: `/api/users` (CRUD, só administrador); Web `/admin/utilizadores` em construção |
 
-> **TODO (grupo):** atualizar a coluna "Estado" na versão final, depois de a Web e a API estarem completas. O estado acima reflete o código em 08-12-2026.
+> **TODO (grupo):** atualizar a coluna "Estado" na versão final, depois de a Web estar completa. A parte da API reflete o código em 14-12-2026; a parte da Web reflete o código em 08-12-2026.
 
 Nota da Entrega 1: o RNF13 refere "RF16", que não está definido. 
 
@@ -96,7 +96,7 @@ Nota sobre RN03: a Entrega 1 diz "não anterior", ou seja, permitiria `fim = in�
 | RNF10 | Backups diários automatizados. | fora de âmbito | Trabalho futuro |
 | RNF11 | Disponibilidade de 99,9%. | fora de âmbito | Trabalho futuro |
 | RNF12 | Acessibilidade WCAG 2.1 AA. | fora de âmbito | Só rótulos e contraste básicos (a confirmar pela Web) |
-| RNF13 | Documentação da API. | parcial | `docs/api.md` cobre autenticação, categorias e users |
+| RNF13 | Documentação da API. | implementado | `docs/api.md` cobre todos os endpoints (Anexo A) |
 | RNF15 | Suporte de 50 utilizadores em simultâneo. | fora de âmbito | Trabalho futuro |
 
 "Fora de âmbito" segue a lista "Out of scope for P2" em `obsidianOrganization/TODO.md`. A Entrega 1 não define RNF14.
@@ -261,14 +261,17 @@ Períodos: meio-abertos `[início, fim)`. Dois períodos sobrepõem-se quando `a
 - Uma devolução liberta o equipamento; um empréstimo em atraso e não devolvido continua a bloquear o equipamento (nota 020).
 - Chaves primárias personalizadas com chaves explícitas em todas as relações (nota 012).
 - Apagar bloqueado (409) para categorias com equipamentos e para utilizadores com histórico, porque as chaves estrangeiras são `CASCADE` (notas 008, 009).
-- Autenticação da API com Laravel Sanctum (token Bearer); rate limiting de 60 pedidos/min por IP e 5 tentativas/min no login (nota 004; `docs/api.md`).
+- Autenticação da API com Laravel Sanctum (token Bearer); rate limiting de 60 pedidos/min por IP e 5 tentativas/min no login (nota 004; `docs/api.md`). As decisões de detalhe da API estão na secção 9.
+- O login da API aceita o email ou o username e dá a mesma mensagem para utilizador inexistente e palavra-passe errada, para não revelar que contas existem; o logout apaga só o token do pedido, e os outros dispositivos mantêm a sessão (nota 032).
+- As respostas JSON passam por API Resources, um por modelo (`app/Http/Resources`), para o formato ser igual em todos os endpoints e nunca devolver a palavra-passe (notas 030, 031).
+- Rotas da API explícitas, uma linha por endpoint e sem `apiResource`, para se ver em `routes/api.php` que operações existem e que papel acede a cada uma (notas 030 a 037).
 - Interface Web com Laravel Breeze (Blade + Tailwind 3) (nota 011); menu e rotas por papel (nota 015).
 - Base de dados MySQL/MariaDB (XAMPP) por omissão (nota 017); testes e CI em SQLite em memória; as restrições CHECK só existem em MySQL/MariaDB (notas 017, 027, 028).
 - A migration de alteração das CHECK usa `DROP CONSTRAINT` por compatibilidade com MariaDB 10.4 (nota 028).
 - Dados de demonstração relativos a `now()` e contas `testuser`, `gestor`, `admin` (palavra-passe `password`) com `php artisan migrate:fresh --seed` (nota 014).
 - Divisão do trabalho por camada (base de dados e negócio; Web; API) (`obsidianOrganization/TODO.md`).
 
-> **TODO (grupo):** rever esta lista e acrescentar decisões da Web e da API que não estejam nas notas.
+> **TODO (grupo):** rever esta lista e acrescentar decisões da Web que não estejam nas notas.
 
 ## 8. Interface Web
 
@@ -297,7 +300,7 @@ Capturas de ecrã esperadas em `screenshots/` (os ficheiros ainda não existem):
 
 ## 9. API RESTful
 
-Documentação completa, endpoint a endpoint, com campos, exemplos e erros: [../api.md](../api.md).
+A documentação completa, endpoint a endpoint, com campos, exemplos e erros, está no Anexo A (`docs/api.md` no repositório).
 
 A API é REST, devolve JSON e está em `routes/api.php` (prefixo `/api`). O utilizador faz `POST /api/login`, recebe um token (Laravel Sanctum) e envia-o em todos os outros pedidos no cabeçalho `Authorization: Bearer <token>`. O acesso depende do papel (RNF04): `utilizador`, `gestor` e `administrador`.
 
@@ -355,7 +358,7 @@ Executar em MariaDB/MySQL (necessário para testar as restrições CHECK), com u
 DB_CONNECTION=mysql DB_DATABASE=photolend_test php artisan test
 ```
 
-Existem 30 ficheiros `*Test.php` em `tests/` (`tests/Feature`, `tests/Feature/Api`, `tests/Feature/Auth`, `tests/Unit`). Cobrem, entre outros, as regras RN01 a RN07 (`BusinessRulesTest.php`), disponibilidade, reservas, levantamento, devolução, manutenção, middleware de papéis, factories, seeders e a API de autenticação, categorias e users. A CI corre no GitHub Actions (nota 006).
+Existem 35 ficheiros `*Test.php` em `tests/` (`tests/Feature`, `tests/Feature/Api`, `tests/Feature/Auth`, `tests/Unit`). Cobrem, entre outros, as regras RN01 a RN07 (`BusinessRulesTest.php`), disponibilidade, reservas, levantamento, devolução, manutenção, middleware de papéis, factories, seeders e todos os recursos da API (um ficheiro por recurso em `tests/Feature/Api`, ver secção 9). A CI corre no GitHub Actions (nota 006).
 
 > **TODO (grupo):** acrescentar o resultado da última execução (nº de testes e estado) na data da entrega.
 
@@ -372,3 +375,7 @@ Divisão por camada (tabela "Who does what" em `obsidianOrganization/TODO.md`):
 > **TODO (grupo):** o enunciado pede que cada aluno seja responsável pela implementação completa de pelo menos um recurso, da base de dados à Web e à API. A divisão acima é por camada. Confirmar com o docente ou indicar o recurso de cada elemento.
 
 > **TODO (grupo):** indicar a ferramenta de gestão de tarefas usada (GitHub Projects, Trello, Jira) e a ligação ao repositório (RNF05).
+
+## Anexo A — Documentação da API
+
+Este anexo reproduz o ficheiro `docs/api.md` do repositório, que documenta cada endpoint da API (RNF13). Está escrito em inglês, como é habitual na documentação técnica de APIs; as mensagens de erro devolvidas pela API estão em português.
