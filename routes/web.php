@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Web\CatalogoController;
 use App\Http\Controllers\Web\DashboardController;
+use App\Http\Controllers\Web\Gestao\ReservaController as GestaoReservaController;
 use App\Http\Controllers\Web\HistoricoController;
 use App\Http\Controllers\Web\ReservaController;
 use Illuminate\Support\Facades\Route;
@@ -36,7 +37,9 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:gestor,administrador')->prefix('gestao')->name('gestao.')->group(function () {
         Route::view('/painel', 'em-construcao', ['title' => 'Painel de gestão'])->name('painel'); // #36
 
-        Route::view('/reservas', 'em-construcao', ['title' => 'Reservas'])->name('reservas.index'); // #33
+        Route::get('/reservas', [GestaoReservaController::class, 'index'])->name('reservas.index'); // #33
+        Route::post('/reservas/{reserva}/aprovar', [GestaoReservaController::class, 'approve'])->name('reservas.approve');
+        Route::post('/reservas/{reserva}/recusar', [GestaoReservaController::class, 'refuse'])->name('reservas.refuse');
 
         Route::view('/emprestimos', 'em-construcao', ['title' => 'Levantamentos e devoluções'])->name('emprestimos.index'); // #34
 
