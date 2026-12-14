@@ -275,28 +275,84 @@ Períodos: meio-abertos `[início, fim)`. Dois períodos sobrepõem-se quando `a
 
 ## 8. Interface Web
 
-> **TODO (Manuel):** descrever a interface Web: estrutura de páginas, layout e navegação por papel, validação e mensagens, responsividade (Tailwind). Indicar o que ficou por fazer.
+> **Rascunho (Manuel):** rever o texto e confirmar as capturas antes de gerar o PDF.
 
-Estado no código: autenticação (Breeze), layout e menu por papel existem; as restantes páginas (catálogo, reservas, histórico, gestão, administração) são placeholders "em construção" em `routes/web.php`.
+A interface Web usa Laravel Breeze (Blade, Tailwind CSS 3 e Alpine.js) e está toda em português (`lang/pt_PT.json`, `lang/pt_PT/validation.php`). Os controladores Web (`app/Http/Controllers/Web`) não repetem regras de negócio: chamam os métodos dos modelos (`Reserva::book()`, `approve()`, `refuse()`, `cancel()`, `pickUp()`, `Emprestimo::registerReturn()`, `Equipamento::startMaintenance()`, `Manutencao::finish()`...). Quando uma regra falha, o modelo lança `ValidationException` e a página volta ao formulário com a mensagem junto ao campo, ou mostra-a num aviso vermelho no topo, no caso dos botões de ação (aprovar, cancelar, terminar). As páginas de administração usam os mesmos Form Requests da API, por isso a Web e a API aceitam os mesmos dados.
 
-Capturas de ecrã esperadas em `screenshots/` (os ficheiros ainda não existem):
+### 8.1 Estrutura e navegação
 
-> **TODO (Manuel):** adicionar as imagens e o nome real dos ficheiros.
+Um único layout (`layouts/app.blade.php`) com menu por papel (nota 015). O utilizador vê Painel, Catálogo, Minhas reservas e Histórico. O gestor tem também o menu Gestão, e o administrador tem ainda o menu Administração. As rotas estão protegidas pelo middleware `role` (`role:gestor,administrador` e `role:administrador`); um papel sem acesso recebe 403.
 
-- `login.png` — início de sessão
-- `register.png` — registo
-- `dashboard-utilizador.png` — dashboard do utilizador
-- `catalogo.png` — catálogo e pesquisa
-- `disponibilidade.png` — verificação de disponibilidade
-- `reserva-criar.png` — criar reserva
-- `reservas-minhas.png` — as minhas reservas
-- `historico.png` — histórico de empréstimos e devoluções
-- `gestao-reservas.png` — aprovar e recusar reservas
-- `gestao-levantamento-devolucao.png` — levantamento e devolução
-- `gestao-manutencoes.png` — manutenções
-- `dashboard-gestao.png` — dashboard de gestão
-- `admin-categorias.png`, `admin-equipamentos.png`, `admin-utilizadores.png` — administração
-- `responsivo-mobile.png` — vista em ecrã pequeno
+| Papel | Página | Rota | Requisito |
+|---|---|---|---|
+| Visitante | Página inicial, registo, início de sessão | `/`, `/register`, `/login` | RF01 |
+| Utilizador | Painel | `/dashboard` | RF07 |
+| Utilizador | Catálogo com pesquisa, filtros e período | `/catalogo` | RF02, RF03 |
+| Utilizador | Detalhe e verificação de disponibilidade | `/catalogo/{id}` | RF03 |
+| Utilizador | Nova reserva | `/reservas/criar` | RF04 |
+| Utilizador | Minhas reservas (cancelar) | `/reservas` | RF05 |
+| Utilizador | Histórico de empréstimos e devoluções | `/historico` | RF06 |
+| Gestor | Painel de gestão | `/gestao/painel` | RF12 |
+| Gestor | Reservas (aprovar, recusar) | `/gestao/reservas` | RF08 |
+| Gestor | Levantamentos e devoluções | `/gestao/emprestimos` | RF09, RF10 |
+| Gestor | Manutenções | `/gestao/manutencoes` | RF11 |
+| Administrador | Categorias, equipamentos | `/admin/categorias`, `/admin/equipamentos` | RF13, RF14 |
+| Administrador | Utilizadores (mudar papel) | `/admin/utilizadores` | RF15 |
+
+### 8.2 Utilizador
+
+- **Painel:** contadores (reservas ativas, à espera de aprovação, por devolver, em atraso), próximas devoluções com as atrasadas a vermelho, reservas ativas e últimas devoluções.
+- **Catálogo:** pesquisa por marca, modelo, número de série ou categoria; filtros por categoria e estado; um período opcional mostra só o equipamento livre do início ao fim (`Equipamento::isAvailable()`). O equipamento inativo não aparece ao utilizador.
+- **Disponibilidade:** a página de cada equipamento verifica um período e explica porque não está livre (reserva aprovada ou empréstimo por devolver, manutenção, inativo), e lista os períodos já ocupados. Se estiver livre, o botão "Reservar neste período" abre a nova reserva já preenchida.
+- **Nova reserva:** um ou mais equipamentos (agrupados por categoria), início, fim e observações. A reserva fica pendente.
+- **Minhas reservas:** filtro por estado; o botão Cancelar só aparece onde `cancel()` o permite.
+- **Histórico:** levantamento, data limite, data de devolução, estado final e situação (em curso, em atraso, devolvido, devolvido com atraso).
+
+### 8.3 Gestor
+
+- **Reservas:** separadores por estado com contagem (por omissão, as pendentes), pesquisa por utilizador, botões Aprovar e Recusar. Aviso quando o período de uma reserva pendente já começou.
+- **Levantamentos e devoluções:** reservas aprovadas por levantar, empréstimos por devolver (com os dias de atraso) e últimas devoluções. A devolução pede o estado final (bom, danificado, incompleto) e observações; "danificado" envia o equipamento para manutenção.
+- **Manutenções:** listar (em curso, agendadas, terminadas), criar, editar motivo e data de fim, terminar, e apagar só as que ainda não começaram.
+- **Painel de gestão:** equipamento por estado, reservas por aprovar e por levantar, empréstimos em curso e em atraso, e os utilizadores com mais reservas.
+
+### 8.4 Administrador
+
+- **Categorias e equipamentos:** listar, criar, editar e apagar. Não se apagam categorias com equipamentos nem equipamento com histórico. O estado de um equipamento emprestado ou em manutenção não se muda à mão.
+- **Utilizadores:** pesquisa e filtro por papel; mudar o papel (o administrador não pode retirar o papel à própria conta).
+
+### 8.5 Validação, datas e responsividade
+
+- Mensagens de validação em português, junto ao campo, com os valores escritos mantidos (`old()`); mensagens de sucesso e de erro no topo da página.
+- Datas mostradas como `dd/mm/aaaa hh:mm`, no fuso horário da aplicação; os campos de data usam `datetime-local`.
+- Em ecrãs pequenos (375 px) o menu passa a menu lateral e não há deslocamento horizontal da página; as tabelas largas deslizam dentro do próprio cartão.
+- Componentes Blade reutilizáveis: `x-estado`, `x-data-hora`, `x-tabela`, `x-cartao`, `x-botao-acao`, entre outros; `App\View\Estado` dá o nome e a cor de cada estado.
+- 46 testes de funcionalidade em `tests/Feature/Web` (páginas e ações por papel, erros das regras de negócio, 403 para o papel errado, mensagens em português), além dos testes de autenticação e navegação (`tests/Feature/Auth`, `NavigationTest`).
+
+### 8.6 Capturas de ecrã
+
+| Ficheiro | Página |
+|---|---|
+| `screenshots/inicio.jpg` | Página inicial |
+| `screenshots/login.jpg`, `screenshots/register.jpg` | Início de sessão e registo |
+| `screenshots/dashboard-utilizador.jpg` | Painel do utilizador |
+| `screenshots/catalogo.jpg` | Catálogo e pesquisa |
+| `screenshots/disponibilidade.jpg` | Verificação de disponibilidade |
+| `screenshots/reserva-criar.jpg` | Nova reserva |
+| `screenshots/reservas-minhas.jpg` | Minhas reservas |
+| `screenshots/historico.jpg` | Histórico |
+| `screenshots/gestao-painel.jpg` | Painel de gestão |
+| `screenshots/gestao-reservas.jpg` | Aprovar e recusar reservas |
+| `screenshots/gestao-emprestimos.jpg` | Levantamento e devolução |
+| `screenshots/gestao-manutencoes.jpg` | Manutenções |
+| `screenshots/admin-categorias.jpg`, `screenshots/admin-equipamentos.jpg`, `screenshots/admin-utilizadores.jpg` | Administração |
+| `screenshots/validacao.jpg` | Mensagens de validação |
+| `screenshots/mobile-catalogo.jpg`, `screenshots/mobile-menu.jpg` | Ecrã pequeno (375 px) |
+
+### 8.7 Limitações
+
+- Não há página Web para apagar utilizadores nem para editar os dados de outro utilizador (só o papel).
+- Em telemóvel, as tabelas deslizam na horizontal em vez de passarem a cartões.
+- O levantamento e a aprovação não verificam as datas no modelo; a página só avisa o gestor (ver secção 7).
 
 ## 9. API RESTful
 
