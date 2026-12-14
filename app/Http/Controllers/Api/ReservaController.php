@@ -9,7 +9,7 @@ use App\Models\Reserva;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-// RF04-RF08: o utilizador gere as suas reservas, o gestor e o administrador veem todas.
+// RF04, RF05, RF08: o utilizador gere as suas reservas, o gestor e o administrador veem todas.
 class ReservaController extends Controller
 {
     // GET /api/reservas?state=...&per_page=...
