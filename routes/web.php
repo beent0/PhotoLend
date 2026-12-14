@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Web\CatalogoController;
+use App\Http\Controllers\Web\HistoricoController;
 use App\Http\Controllers\Web\ReservaController;
 use Illuminate\Support\Facades\Route;
 
@@ -29,7 +30,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/reservas', [ReservaController::class, 'store'])->name('reservas.store'); // #29
         Route::delete('/reservas/{reserva}', [ReservaController::class, 'destroy'])->name('reservas.destroy'); // #30: cancel
 
-        Route::view('/historico', 'em-construcao', ['title' => 'Histórico'])->name('historico.index'); // #31
+        Route::get('/historico', [HistoricoController::class, 'index'])->name('historico.index'); // #31, RF06
     });
 
     // Gestor and administrador (RF08–RF12). The administrador can do everything the gestor does.
