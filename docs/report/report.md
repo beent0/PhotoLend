@@ -254,9 +254,9 @@ Períodos: meio-abertos `[início, fim)`. Dois períodos sobrepõem-se quando `a
 - Regras de negócio nos modelos Eloquent (`Reserva`, `Equipamento`, `Emprestimo`, `Manutencao`), chamadas tanto pela Web como pela API, para não duplicar código (`obsidianOrganization/TODO.md`; notas 019, 021).
 - Validação por guard clauses, com mensagens em português, que lançam `ValidationException`; a Web volta atrás com o erro e a API responde 422 (notas 021 a 026).
 - Consultas de dashboard nos modelos, não numa camada de serviços (nota 019).
-- Papéis num enum (`Role`) e lista explícita de papéis no middleware, sem hierarquia (nota 005); o administrador é listado onde o gestor passa (nota 015).
+- Papéis num enum (`Role`) e autorização com Gates (`gerir`, `administrar`, `aceder-reserva`) em `AppServiceProvider`, usados com `can:` nas rotas Web e API, sem hierarquia; o administrador é incluído onde o gestor passa (notas 005, 015, 041).
 - `role` fora do `$fillable` para que um formulário ou payload da API não possa atribuir papéis (nota 016).
-- Quem pode aprovar, recusar ou levantar fica no middleware das rotas; quem pode cancelar (dono ou gestor) fica no controlador (notas 022 a 024).
+- Quem pode aprovar, recusar ou levantar fica nas rotas (`can:gerir`); quem pode ver ou cancelar uma reserva (dono, gestor ou administrador) é verificado no controlador com o Gate `aceder-reserva` (notas 022 a 024, 041).
 - Datas `dateTime` convertidas para `datetime` (Carbon) nos modelos e períodos `[início, fim)` (notas 003, 010, 020, 028).
 - Uma devolução liberta o equipamento; um empréstimo em atraso e não devolvido continua a bloquear o equipamento (nota 020).
 - Chaves primárias personalizadas com chaves explícitas em todas as relações (nota 012).
