@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Web\Admin\CategoriaController;
 use App\Http\Controllers\Web\CatalogoController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\Gestao\EmprestimoController;
@@ -56,7 +57,7 @@ Route::middleware('auth')->group(function () {
 
     // Administrador only (RF13–RF15).
     Route::middleware('role:administrador')->prefix('admin')->name('admin.')->group(function () {
-        Route::view('/categorias', 'em-construcao', ['title' => 'Categorias'])->name('categorias.index'); // #37
+        Route::resource('categorias', CategoriaController::class)->except('show'); // #37
         Route::view('/equipamentos', 'em-construcao', ['title' => 'Equipamentos'])->name('equipamentos.index'); // #38
         Route::view('/equipamentos/criar', 'em-construcao', ['title' => 'Novo equipamento'])->name('equipamentos.create'); // #38
         Route::view('/equipamentos/{equipamento}/editar', 'em-construcao', ['title' => 'Editar equipamento'])->name('equipamentos.edit'); // #38
