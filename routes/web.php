@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Web\CatalogoController;
 use Illuminate\Support\Facades\Route;
 
 // Public home page (#26).
@@ -16,9 +17,11 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // Every authenticated user (RF02–RF07). Route names are used by App\View\Navigation (#25).
-    Route::view('/catalogo', 'em-construcao', ['title' => 'Catálogo'])->name('catalogo.index'); // #27, #28
+    Route::get('/catalogo', [CatalogoController::class, 'index'])->name('catalogo.index'); // #27, #28
+    Route::view('/catalogo/{equipamento}', 'em-construcao', ['title' => 'Equipamento'])->name('catalogo.show'); // #28
 
     Route::view('/reservas', 'em-construcao', ['title' => 'Minhas reservas'])->name('reservas.index'); // #29, #30
+    Route::view('/reservas/criar', 'em-construcao', ['title' => 'Nova reserva'])->name('reservas.create'); // #29
     Route::view('/historico', 'em-construcao', ['title' => 'Histórico'])->name('historico.index'); // #31
 
     // Gestor and administrador (RF08–RF12). The administrador can do everything the gestor does.
@@ -36,6 +39,9 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:administrador')->prefix('admin')->name('admin.')->group(function () {
         Route::view('/categorias', 'em-construcao', ['title' => 'Categorias'])->name('categorias.index'); // #37
         Route::view('/equipamentos', 'em-construcao', ['title' => 'Equipamentos'])->name('equipamentos.index'); // #38
+        Route::view('/equipamentos/criar', 'em-construcao', ['title' => 'Novo equipamento'])->name('equipamentos.create'); // #38
+        Route::view('/equipamentos/{equipamento}/editar', 'em-construcao', ['title' => 'Editar equipamento'])->name('equipamentos.edit'); // #38
+        Route::view('/equipamentos/{equipamento}/apagar', 'em-construcao', ['title' => 'Apagar equipamento'])->name('equipamentos.destroy'); // #38
 
         Route::view('/utilizadores', 'em-construcao', ['title' => 'Utilizadores'])->name('utilizadores.index'); // #39
     });
