@@ -24,9 +24,10 @@ Route::middleware('auth')->group(function () {
     // Only the utilizador reserves and borrows equipment. Gestor and administrador approve or
     // refuse reservations and register pickups and returns in Gestão (RF08–RF10).
     Route::middleware('role:utilizador')->group(function () {
-        Route::view('/reservas', 'em-construcao', ['title' => 'Minhas reservas'])->name('reservas.index'); // #29, #30
+        Route::get('/reservas', [ReservaController::class, 'index'])->name('reservas.index'); // #30
         Route::get('/reservas/criar', [ReservaController::class, 'create'])->name('reservas.create'); // #29
         Route::post('/reservas', [ReservaController::class, 'store'])->name('reservas.store'); // #29
+        Route::delete('/reservas/{reserva}', [ReservaController::class, 'destroy'])->name('reservas.destroy'); // #30: cancel
 
         Route::view('/historico', 'em-construcao', ['title' => 'Histórico'])->name('historico.index'); // #31
     });
