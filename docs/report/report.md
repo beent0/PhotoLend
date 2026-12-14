@@ -354,8 +354,6 @@ Períodos: meio-abertos `[início, fim)`. Dois períodos sobrepõem-se quando `a
 
 ## 8. Interface Web
 
-> **Rascunho (Manuel):** rever o texto e confirmar as capturas antes de gerar o PDF.
-
 A interface Web usa Laravel Breeze (Blade, Tailwind CSS 3 e Alpine.js) e está toda em português (`lang/pt_PT.json`, `lang/pt_PT/validation.php`). Os controladores Web (`app/Http/Controllers/Web`) não repetem regras de negócio: chamam os métodos dos modelos (`Reserva::book()`, `approve()`, `refuse()`, `cancel()`, `pickUp()`, `Emprestimo::registerReturn()`, `Equipamento::startMaintenance()`, `Manutencao::finish()`...). Quando uma regra falha, o modelo lança `ValidationException` e a página volta ao formulário com a mensagem junto ao campo, ou mostra-a num aviso vermelho no topo, no caso dos botões de ação (aprovar, cancelar, terminar). As páginas de administração usam os mesmos Form Requests da API, por isso a Web e a API aceitam os mesmos dados.
 
 ### 8.1 Estrutura e navegação
@@ -375,7 +373,8 @@ Um único layout (`layouts/app.blade.php`) com menu por papel (nota 015). O util
 | Gestor | Reservas (aprovar, recusar) | `/gestao/reservas` | RF08 |
 | Gestor | Levantamentos e devoluções | `/gestao/emprestimos` | RF09, RF10 |
 | Gestor | Manutenções | `/gestao/manutencoes` | RF11 |
-| Administrador | Categorias, equipamentos | `/admin/categorias`, `/admin/equipamentos` | RF13, RF14 |
+| Administrador | Categorias | `/admin/categorias` | RF13 |
+| Administrador | Equipamentos: listar no catálogo, criar, editar e apagar | `/catalogo`, `/admin/equipamentos/criar`, `/admin/equipamentos/{id}/editar` | RF14 |
 | Administrador | Utilizadores (mudar papel) | `/admin/utilizadores` | RF15 |
 
 ### 8.2 Utilizador
@@ -396,12 +395,12 @@ Um único layout (`layouts/app.blade.php`) com menu por papel (nota 015). O util
 
 ### 8.4 Administrador
 
-- **Categorias e equipamentos:** listar, criar, editar e apagar. Não se apagam categorias com equipamentos nem equipamento com histórico. O estado de um equipamento emprestado ou em manutenção não se muda à mão.
+- **Categorias e equipamentos:** listar, criar, editar e apagar. O equipamento é gerido a partir do catálogo, que para o administrador tem "Novo equipamento" e, em cada cartão, "Editar" e "Apagar"; o formulário aceita fotografias PNG/JPEG, ordenáveis, e a primeira é a capa. Não se apagam categorias com equipamentos nem equipamento com histórico. O estado de um equipamento emprestado ou em manutenção não se muda à mão.
 - **Utilizadores:** pesquisa e filtro por papel; mudar o papel (o administrador não pode retirar o papel à própria conta).
 
 ### 8.5 Validação, datas e responsividade
 
-- Mensagens de validação em português, junto ao campo, com os valores escritos mantidos (`old()`); mensagens de sucesso e de erro no topo da página.
+- Mensagens de validação em português, junto ao campo, com os valores escritos mantidos (`old()`); as mensagens de sucesso aparecem numa notificação no canto inferior direito, e as de erro num aviso vermelho no topo da página (`role="alert"`), porque a ação não aconteceu.
 - Datas mostradas como `dd/mm/aaaa hh:mm`, no fuso horário da aplicação; os campos de data usam `datetime-local`.
 - Em ecrãs pequenos (375 px) o menu passa a menu lateral e não há deslocamento horizontal da página; as tabelas largas deslizam dentro do próprio cartão.
 - Componentes Blade reutilizáveis: `x-estado`, `x-data-hora`, `x-tabela`, `x-cartao`, `x-botao-acao`, entre outros; `App\View\Estado` dá o nome e a cor de cada estado.
@@ -409,23 +408,43 @@ Um único layout (`layouts/app.blade.php`) com menu por papel (nota 015). O util
 
 ### 8.6 Capturas de ecrã
 
-| Ficheiro | Página |
-|---|---|
-| `screenshots/inicio.jpg` | Página inicial |
-| `screenshots/login.jpg`, `screenshots/register.jpg` | Início de sessão e registo |
-| `screenshots/dashboard-utilizador.jpg` | Painel do utilizador |
-| `screenshots/catalogo.jpg` | Catálogo e pesquisa |
-| `screenshots/disponibilidade.jpg` | Verificação de disponibilidade |
-| `screenshots/reserva-criar.jpg` | Nova reserva |
-| `screenshots/reservas-minhas.jpg` | Minhas reservas |
-| `screenshots/historico.jpg` | Histórico |
-| `screenshots/gestao-painel.jpg` | Painel de gestão |
-| `screenshots/gestao-reservas.jpg` | Aprovar e recusar reservas |
-| `screenshots/gestao-emprestimos.jpg` | Levantamento e devolução |
-| `screenshots/gestao-manutencoes.jpg` | Manutenções |
-| `screenshots/admin-categorias.jpg`, `screenshots/admin-equipamentos.jpg`, `screenshots/admin-utilizadores.jpg` | Administração |
-| `screenshots/validacao.jpg` | Mensagens de validação |
-| `screenshots/mobile-catalogo.jpg`, `screenshots/mobile-menu.jpg` | Ecrã pequeno (375 px) |
+![Página inicial](screenshots/inicio.jpg)
+
+![Início de sessão](screenshots/login.jpg)
+
+![Registo](screenshots/register.jpg)
+
+![Painel do utilizador](screenshots/dashboard-utilizador.jpg)
+
+![Catálogo e pesquisa](screenshots/catalogo.jpg)
+
+![Verificação de disponibilidade](screenshots/disponibilidade.jpg)
+
+![Nova reserva](screenshots/reserva-criar.jpg)
+
+![Minhas reservas](screenshots/reservas-minhas.jpg)
+
+![Histórico](screenshots/historico.jpg)
+
+![Painel de gestão](screenshots/gestao-painel.jpg)
+
+![Aprovar e recusar reservas](screenshots/gestao-reservas.jpg)
+
+![Levantamento e devolução](screenshots/gestao-emprestimos.jpg)
+
+![Manutenções](screenshots/gestao-manutencoes.jpg)
+
+![Administração: categorias](screenshots/admin-categorias.jpg)
+
+![Administração: equipamento gerido a partir do catálogo](screenshots/admin-equipamentos.jpg)
+
+![Administração: utilizadores](screenshots/admin-utilizadores.jpg)
+
+![Mensagens de validação](screenshots/validacao.jpg)
+
+![Catálogo em ecrã pequeno (375 px)](screenshots/mobile-catalogo.jpg)
+
+![Menu em ecrã pequeno (375 px)](screenshots/mobile-menu.jpg)
 
 ### 8.7 Limitações
 
