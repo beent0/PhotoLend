@@ -44,5 +44,7 @@
                 </div>
             </footer>
         </div>
+        <x-confirmacao />
+        <x-toasts />
     </body>
 </html>
