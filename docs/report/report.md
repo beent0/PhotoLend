@@ -87,7 +87,7 @@ Nota sobre RN03: a Entrega 1 diz "não anterior", ou seja, permitiria `fim = in�
 | RNF01 | Aplicação em PHP e Laravel, com MySQL e Eloquent. | implementado | `.env.example` usa `DB_CONNECTION=mysql` (nota 017) |
 | RNF02 | Base de dados gerida exclusivamente por migrations, com Factories e Seeders. | implementado | `database/migrations/`, `database/factories/`, `database/seeders/` |
 | RNF03 | Interface responsiva e consistente. | TODO: confirmar | Depende da Web (Manuel) |
-| RNF04 | Controlo de acesso por roles. | implementado | Middleware `role:` (`EnsureUserHasRole`) nas rotas Web e API |
+| RNF04 | Controlo de acesso por roles. | implementado | Gates (`Gate::define` em `AppServiceProvider`) e middleware `can:` nas rotas Web e API; `Gate::authorize` / `Gate::allowIf` para o dono da reserva |
 | RNF05 | Trabalho colaborativo registado numa ferramenta de gestão e no GitHub. | TODO: confirmar | Ver secção 11 |
 | RNF06 | Tráfego cifrado sobre HTTPS. | fora de âmbito | Implantação; trabalho futuro |
 | RNF07 | Rate-limiting da API (60 pedidos/min por IP). | implementado | `AppServiceProvider` (limiters `api` e `login`), `docs/api.md` |
@@ -281,7 +281,7 @@ A interface Web usa Laravel Breeze (Blade, Tailwind CSS 3 e Alpine.js) e está t
 
 ### 8.1 Estrutura e navegação
 
-Um único layout (`layouts/app.blade.php`) com menu por papel (nota 015). O utilizador vê Painel, Catálogo, Minhas reservas e Histórico. O gestor tem também o menu Gestão, e o administrador tem ainda o menu Administração. As rotas estão protegidas pelo middleware `role` (`role:gestor,administrador` e `role:administrador`); um papel sem acesso recebe 403.
+Um único layout (`layouts/app.blade.php`) com menu por papel (nota 015). O utilizador vê Painel, Catálogo, Minhas reservas e Histórico. O gestor tem também o menu Gestão, e o administrador tem ainda o menu Administração. As rotas estão protegidas por Gates e pelo middleware `can:` (`can:gerir` e `can:administrar`); um papel sem acesso recebe 403.
 
 | Papel | Página | Rota | Requisito |
 |---|---|---|---|
