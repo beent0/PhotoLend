@@ -405,7 +405,7 @@ Um único layout (`layouts/app.blade.php`) com menu por papel (nota 015). O util
 - Datas mostradas como `dd/mm/aaaa hh:mm`, no fuso horário da aplicação; os campos de data usam `datetime-local`.
 - Em ecrãs pequenos (375 px) o menu passa a menu lateral e não há deslocamento horizontal da página; as tabelas largas deslizam dentro do próprio cartão.
 - Componentes Blade reutilizáveis: `x-estado`, `x-data-hora`, `x-tabela`, `x-cartao`, `x-botao-acao`, entre outros; `App\View\Estado` dá o nome e a cor de cada estado.
-- 46 testes de funcionalidade em `tests/Feature/Web` (páginas e ações por papel, erros das regras de negócio, 403 para o papel errado, mensagens em português), além dos testes de autenticação e navegação (`tests/Feature/Auth`, `NavigationTest`).
+- 69 testes de funcionalidade em `tests/Feature/Web` (páginas e ações por papel, erros das regras de negócio, 403 para o papel errado, mensagens em português), além dos testes de autenticação e navegação (`tests/Feature/Auth`, `NavigationTest`).
 
 ### 8.6 Capturas de ecrã
 
@@ -534,9 +534,9 @@ Executar em MariaDB/MySQL (necessário para testar as restrições CHECK), com u
 DB_CONNECTION=mysql DB_DATABASE=photolend_test php artisan test
 ```
 
-Existem 35 ficheiros `*Test.php` em `tests/` (`tests/Feature`, `tests/Feature/Api`, `tests/Feature/Auth`, `tests/Unit`). Cobrem, entre outros, as regras RN01 a RN07 (`BusinessRulesTest.php`), disponibilidade, reservas, levantamento, devolução, manutenção, Gates, factories, seeders e todos os recursos da API (um ficheiro por recurso em `tests/Feature/Api`, ver secção 9). A CI corre no GitHub Actions (nota 006).
+Existem 39 ficheiros `*Test.php` em `tests/` (`tests/Feature`, `tests/Feature/Api`, `tests/Feature/Auth`, `tests/Unit`). Cobrem, entre outros, as regras RN01 a RN07 (`BusinessRulesTest.php`), disponibilidade, reservas, levantamento, devolução, manutenção, Gates, factories, seeders e todos os recursos da API (um ficheiro por recurso em `tests/Feature/Api`, ver secção 9). A CI corre no GitHub Actions (nota 006).
 
-> **TODO (grupo):** acrescentar o resultado da última execução (nº de testes e estado) na data da entrega.
+Última execução (14-12-2026): 392 testes, 1629 asserções, todos a passar (SQLite em memória).
 
 ## 11. Contribuição de cada elemento
 
@@ -544,9 +544,9 @@ Divisão por camada (tabela "Who does what" em `obsidianOrganization/TODO.md`):
 
 | Elemento | Camada | Responsabilidade planeada | Contribuição concreta |
 |---|---|---|---|
-| João Bento | Base de dados e lógica de negócio | Migrations, modelos, relações, factories, seeders, papéis, regras de negócio RN01 a RN07 partilhadas por Web e API | TODO (João): confirmar, com commits, issues e pull requests |
-| Manuel Santos | Interface Web | Ecrãs de autenticação, layout, vistas Blade, controladores Web, dashboards, Tailwind | Autenticação Web com Breeze, registo e login por username ou email (#24, PR #69); layout e menu por papel (#25, PR #73); todas as páginas Web do utilizador, do gestor e do administrador, validação em português e verificação em telemóvel (#26 a #41); testes em `tests/Feature/Web`; secção 8 deste relatório. **Rascunho: confirmar os números das PR finais.** |
-| Yuri Moreira | API | CRUD da API REST para cada recurso, autenticação da API, rate limiting, documentação da API | TODO (Yuri): confirmar, com commits, issues e pull requests |
+| João Bento | Base de dados e lógica de negócio | Migrations, modelos, relações, factories, seeders, papéis, regras de negócio RN01 a RN07 partilhadas por Web e API | Migrations a partir do modelo de domínio e correção das colunas de data (notas 001 a 003; PR #1, #2); modelos, relações e papéis do `User` (#6 a #9; PR #68, #70, #74); MySQL por omissão (#5, PR #75); factories (#11, PR #71) e seeders (#12, PR #72); consultas de atrasos e de dashboard (#21, #22; PR #77, #78); regras de negócio RN01 a RN07: disponibilidade, criar, aprovar e recusar, cancelar, levantamento, devolução e manutenção (#14 a #20; PR #79 a #86); testes das regras (#23, PR #87); períodos vazios ou no passado e correção para MariaDB (#88; PR #89, #90); esqueleto do relatório e diagrama ER (#91, PR #92); Gates e estilo dos modelos (#125, PR #127); notas de defesa (#55, PR #128) |
+| Manuel Santos | Interface Web | Ecrãs de autenticação, layout, vistas Blade, controladores Web, dashboards, Tailwind | Autenticação Web com Breeze, registo e login por username ou email (#24, PR #69); layout e menu por papel (#25, PR #73); todas as páginas Web do utilizador, do gestor e do administrador, validação em português e verificação em telemóvel (#26 a #40); testes em `tests/Feature/Web`; secção 8 deste relatório (#58, PR #121); guia de testes manuais (#41, PR #120); contribuição e notas de defesa (#60, #55; PR #122, #123). Páginas Web: PR #105 a #119. |
+| Yuri Moreira | API | CRUD da API REST para cada recurso, autenticação da API, rate limiting, documentação da API | Sanctum, login por token e limites de pedidos (nota 004; PR #62); middleware de papéis, entretanto substituído pelos Gates (#13, nota 005; PR #63); CI com Pint e testes no GitHub Actions (nota 006; PR #64); testes de casos limite da autenticação (nota 007; PR #65); API de categorias, users, equipamentos, reservas, empréstimos, devoluções e manutenções (#43 a #51; PR #66, #67, #93 a #100); testes da API (#54; PR #102); documentação da API em `docs/api.md` e fecho dos issues da API (#44, #53, #54; PR #101); secção 9 deste relatório (#59; PR #103, #104) |
 
 O trabalho foi dividido por camada, como indica a tabela acima. Como o enunciado pede que cada aluno seja responsável pela implementação completa de pelo menos um recurso, da base de dados à Web e à API, com os respetivos métodos CRUD, cada elemento é também responsável por um recurso ponta a ponta, que apresenta na defesa individual (notas em `docs/defesa-joao.md`, `docs/defesa-manuel.md` e `docs/defesa-yuri.md`):
 
@@ -556,7 +556,7 @@ O trabalho foi dividido por camada, como indica a tabela acima. Como o enunciado
 | Manuel Santos | Equipamento (com fotografias) | `equipamentos` e `equipamento_imagens`, `Equipamento`, `EquipamentoImagem`, serviço `ImagensEquipamento` | `Web/Admin/EquipamentoController`, `CatalogoController`, `resources/views/admin/equipamentos/` e `catalogo/` | `Api/EquipamentoController`, `EquipamentoResource`, rotas `/api/equipamentos` |
 | Yuri Moreira | Categoria | `categorias`, `Categoria`, factory e seeder | `Web/Admin/CategoriaController` e `resources/views/admin/categorias/` | `Api/CategoriaController`, `CategoriaResource`, rotas `/api/categorias` |
 
-> **TODO (grupo):** indicar a ferramenta de gestão de tarefas usada (GitHub Projects, Trello, Jira) e a ligação ao repositório (RNF05).
+O trabalho foi registado no repositório https://github.com/beent0/PhotoLend (issues, pull requests, quadros GitHub Projects e GitHub Actions) e em notas de alterações; ver o RNF05 na secção 3.4. Os números de issue e de pull request da tabela acima são os do repositório.
 
 ## Anexo A — Documentação da API
 
