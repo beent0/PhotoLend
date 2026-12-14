@@ -3,9 +3,8 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Public home page (#26).
+Route::view('/', 'welcome')->name('home');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
