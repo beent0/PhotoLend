@@ -41,7 +41,7 @@ class ReservaController extends WebController
         $selecao = SelecaoReserva::doPedido($request);
         $ids = array_map('intval', (array) $request->old('equipamentos', $selecao->equipamentos));
 
-        $escolhidos = Equipamento::with('categoria')
+        $escolhidos = Equipamento::with('categoria', 'imagens')
             ->whereIn('equipment_id', $ids)
             ->where('state', '!=', 'inativo')
             ->orderBy('brand')->orderBy('model')

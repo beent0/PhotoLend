@@ -30,7 +30,7 @@ class CatalogoController extends WebController
             'fim' => ['nullable', 'date', 'required_with:inicio', 'after:inicio'],
         ]);
 
-        $query = Equipamento::with('categoria')->orderBy('brand')->orderBy('model');
+        $query = Equipamento::with('categoria', 'imagens')->orderBy('brand')->orderBy('model');
 
         // O utilizador não vê equipamentos inativos (como na API)
         if (! $veInativos) {
@@ -86,6 +86,7 @@ class CatalogoController extends WebController
 
         // Para o utilizador, um equipamento inativo é como se não existisse (como na API)
         abort_if($equipamento->state === 'inativo' && ! $user->isGestor() && ! $user->isAdmin(), 404);
+        $equipamento->load('imagens');
 
         $filtros = $request->validate([
             'inicio' => ['nullable', 'date', 'required_with:fim'],

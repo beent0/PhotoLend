@@ -22,7 +22,7 @@ class NavigationTest extends TestCase
 
     private const GESTAO = ['gestao.painel', 'gestao.reservas.index', 'gestao.emprestimos.index', 'gestao.manutencoes.index'];
 
-    private const ADMIN = ['admin.categorias.index', 'admin.equipamentos.index', 'admin.utilizadores.index'];
+    private const ADMIN = ['admin.categorias.index', 'admin.equipamentos.create', 'admin.utilizadores.index'];
 
     /**
      * @return array<string, array{string}>

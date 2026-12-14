@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Web\Admin\CategoriaController;
+use App\Http\Controllers\Web\Admin\EquipamentoController;
 use App\Http\Controllers\Web\CatalogoController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\Gestao\EmprestimoController;
@@ -58,10 +59,9 @@ Route::middleware('auth')->group(function () {
     // Administrador only (RF13–RF15).
     Route::middleware('role:administrador')->prefix('admin')->name('admin.')->group(function () {
         Route::resource('categorias', CategoriaController::class)->except('show'); // #37
-        Route::view('/equipamentos', 'em-construcao', ['title' => 'Equipamentos'])->name('equipamentos.index'); // #38
-        Route::view('/equipamentos/criar', 'em-construcao', ['title' => 'Novo equipamento'])->name('equipamentos.create'); // #38
-        Route::view('/equipamentos/{equipamento}/editar', 'em-construcao', ['title' => 'Editar equipamento'])->name('equipamentos.edit'); // #38
-        Route::view('/equipamentos/{equipamento}/apagar', 'em-construcao', ['title' => 'Apagar equipamento'])->name('equipamentos.destroy'); // #38
+        // The list of equipment is the catalogue: the administrador edits and deletes from there (#38)
+        Route::resource('equipamentos', EquipamentoController::class)->except('index', 'show');
+        Route::get('/equipamentos', fn () => redirect()->route('catalogo.index')); // old address of the list (GET only: POST creates)
 
         Route::view('/utilizadores', 'em-construcao', ['title' => 'Utilizadores'])->name('utilizadores.index'); // #39
     });
