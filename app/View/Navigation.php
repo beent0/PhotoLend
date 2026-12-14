@@ -22,13 +22,26 @@ class Navigation
      */
     public static function for(User $user): array
     {
+        // Only the utilizador reserves and borrows equipment, so only they have their own
+        // reservations and loan history. Gestor and administrador manage everyone's in Gestão,
+        // and their Painel is the management one (the dashboard route sends them there).
+        if ($user->hasRole(Role::Utilizador)) {
+            return [[
+                'label' => null,
+                'items' => [
+                    self::item('Painel', 'dashboard'),
+                    self::item('Catálogo', 'catalogo.index', 'catalogo.*'),
+                    self::item('Minhas reservas', 'reservas.index', 'reservas.*'),
+                    self::item('Histórico', 'historico.index', 'historico.*'),
+                ],
+            ]];
+        }
+
         $sections = [[
             'label' => null,
             'items' => [
-                self::item('Painel', 'dashboard'),
+                self::item('Painel', 'gestao.painel'),
                 self::item('Catálogo', 'catalogo.index', 'catalogo.*'),
-                self::item('Minhas reservas', 'reservas.index', 'reservas.*'),
-                self::item('Histórico', 'historico.index', 'historico.*'),
             ],
         ]];
 
@@ -36,7 +49,6 @@ class Navigation
             $sections[] = [
                 'label' => 'Gestão',
                 'items' => [
-                    self::item('Painel de gestão', 'gestao.painel'),
                     self::item('Reservas', 'gestao.reservas.index', 'gestao.reservas.*'),
                     self::item('Levantamentos e devoluções', 'gestao.emprestimos.index', 'gestao.emprestimos.*'),
                     self::item('Manutenções', 'gestao.manutencoes.index', 'gestao.manutencoes.*'),

@@ -15,7 +15,10 @@ class NavigationTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const EVERYONE = ['dashboard', 'catalogo.index', 'reservas.index', 'historico.index'];
+    private const EVERYONE = ['dashboard', 'catalogo.index'];
+
+    // Only the utilizador reserves and borrows equipment
+    private const UTILIZADOR = ['reservas.index', 'reservas.create', 'historico.index'];
 
     private const GESTAO = ['gestao.painel', 'gestao.reservas.index', 'gestao.emprestimos.index', 'gestao.manutencoes.index'];
 
@@ -71,7 +74,7 @@ class NavigationTest extends TestCase
 
     public function test_gestor_menu_has_gestao_but_not_admin(): void
     {
-        $response = $this->actingAs(User::factory()->gestor()->create())->get('/dashboard');
+        $response = $this->actingAs(User::factory()->gestor()->create())->get(route('gestao.painel'));
 
         $response->assertOk()
             ->assertSee('Gestão')
@@ -82,13 +85,13 @@ class NavigationTest extends TestCase
 
     public function test_administrador_menu_has_gestao_and_admin(): void
     {
-        $response = $this->actingAs(User::factory()->administrador()->create())->get('/dashboard');
+        $response = $this->actingAs(User::factory()->administrador()->create())->get(route('gestao.painel'));
 
         $response->assertOk()
             ->assertSee('Gestão')
             ->assertSee('Administração')
             ->assertSee(route('gestao.manutencoes.index'))
-            ->assertSee(route('admin.equipamentos.index'));
+            ->assertSee(route('admin.categorias.index'));
     }
 
     public function test_utilizador_cannot_open_gestao_or_admin_pages(): void
@@ -115,9 +118,49 @@ class NavigationTest extends TestCase
         }
     }
 
+    public function test_only_the_utilizador_reserves_and_has_a_loan_history(): void
+    {
+        $utilizador = User::factory()->create();
+        $this->actingAs($utilizador)->get('/dashboard')
+            ->assertOk()
+            ->assertSee(route('reservas.index'))
+            ->assertSee(route('historico.index'));
+
+        foreach (self::UTILIZADOR as $route) {
+            $this->actingAs($utilizador)->get(route($route))->assertOk();
+        }
+    }
+
+    #[DataProvider('staff')]
+    public function test_gestor_and_administrador_do_not_reserve(string $role): void
+    {
+        $user = $this->userWithRole($role);
+
+        // Their Painel is the management one, with no "Minhas reservas", "Histórico" or "Nova reserva"
+        $this->actingAs($user)->get(route('gestao.painel'))
+            ->assertOk()
+            ->assertDontSee('Minhas reservas')
+            ->assertDontSee(route('reservas.index'))
+            ->assertDontSee(route('historico.index'))
+            ->assertDontSee(route('reservas.create'));
+
+        foreach (self::UTILIZADOR as $route) {
+            $this->actingAs($user)->get(route($route))->assertForbidden();
+        }
+        $this->actingAs($user)->post(route('reservas.store'))->assertForbidden();
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function staff(): array
+    {
+        return ['gestor' => ['gestor'], 'administrador' => ['administrador']];
+    }
+
     public function test_guest_is_sent_to_login(): void
     {
-        foreach ([...self::EVERYONE, ...self::GESTAO, ...self::ADMIN] as $route) {
+        foreach ([...self::EVERYONE, ...self::UTILIZADOR, ...self::GESTAO, ...self::ADMIN] as $route) {
             $this->get(route($route))->assertRedirect(route('login'));
         }
     }
@@ -147,12 +190,23 @@ class NavigationTest extends TestCase
             ->assertSee('role="alert"', false);
     }
 
+    public function test_success_is_a_toast_and_error_stays_on_the_page(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->withSession(['success' => 'Reserva criada.'])
+            ->get('/dashboard')
+            // Shown by the toasts store, with a banner only for browsers without JavaScript
+            ->assertSee('$store.toasts.mostrar(', false)
+            ->assertSee('<noscript>', false)
+            ->assertDontSee('role="alert"', false);
+    }
+
     public function test_menu_shows_username_and_role(): void
     {
         $gestor = User::factory()->gestor()->create(['username' => 'ana_gestora']);
 
         $this->actingAs($gestor)
-            ->get('/dashboard')
+            ->get(route('gestao.painel'))
             ->assertSee('ana_gestora')
             ->assertSee('Gestor');
     }

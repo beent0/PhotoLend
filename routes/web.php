@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Web\CatalogoController;
+use App\Http\Controllers\Web\ReservaController;
 use Illuminate\Support\Facades\Route;
 
 // Public home page (#26).
@@ -20,9 +21,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/catalogo', [CatalogoController::class, 'index'])->name('catalogo.index'); // #27, #28
     Route::get('/catalogo/{equipamento}', [CatalogoController::class, 'show'])->name('catalogo.show'); // #28
 
-    Route::view('/reservas', 'em-construcao', ['title' => 'Minhas reservas'])->name('reservas.index'); // #29, #30
-    Route::view('/reservas/criar', 'em-construcao', ['title' => 'Nova reserva'])->name('reservas.create'); // #29
-    Route::view('/historico', 'em-construcao', ['title' => 'Histórico'])->name('historico.index'); // #31
+    // Only the utilizador reserves and borrows equipment. Gestor and administrador approve or
+    // refuse reservations and register pickups and returns in Gestão (RF08–RF10).
+    Route::middleware('role:utilizador')->group(function () {
+        Route::view('/reservas', 'em-construcao', ['title' => 'Minhas reservas'])->name('reservas.index'); // #29, #30
+        Route::get('/reservas/criar', [ReservaController::class, 'create'])->name('reservas.create'); // #29
+        Route::post('/reservas', [ReservaController::class, 'store'])->name('reservas.store'); // #29
+
+        Route::view('/historico', 'em-construcao', ['title' => 'Histórico'])->name('historico.index'); // #31
+    });
 
     // Gestor and administrador (RF08–RF12). The administrador can do everything the gestor does.
     Route::middleware('role:gestor,administrador')->prefix('gestao')->name('gestao.')->group(function () {
