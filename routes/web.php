@@ -5,6 +5,7 @@ use App\Http\Controllers\Web\CatalogoController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\Gestao\EmprestimoController;
 use App\Http\Controllers\Web\Gestao\ManutencaoController;
+use App\Http\Controllers\Web\Gestao\PainelController;
 use App\Http\Controllers\Web\Gestao\ReservaController as GestaoReservaController;
 use App\Http\Controllers\Web\HistoricoController;
 use App\Http\Controllers\Web\ReservaController;
@@ -37,7 +38,7 @@ Route::middleware('auth')->group(function () {
 
     // Gestor and administrador (RF08–RF12). The administrador can do everything the gestor does.
     Route::middleware('role:gestor,administrador')->prefix('gestao')->name('gestao.')->group(function () {
-        Route::view('/painel', 'em-construcao', ['title' => 'Painel de gestão'])->name('painel'); // #36
+        Route::get('/painel', PainelController::class)->name('painel'); // #36
 
         Route::get('/reservas', [GestaoReservaController::class, 'index'])->name('reservas.index'); // #33
         Route::post('/reservas/{reserva}/aprovar', [GestaoReservaController::class, 'approve'])->name('reservas.approve');
