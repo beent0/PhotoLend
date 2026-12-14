@@ -115,22 +115,22 @@ Nota sobre RN03: a Entrega 1 diz "não anterior", ou seja, permitiria `fim = in�
 |---|---|---|---|
 | RNF01 | Aplicação em PHP e Laravel, com MySQL e Eloquent. | implementado | `.env.example` usa `DB_CONNECTION=mysql` (nota 017) |
 | RNF02 | Base de dados gerida exclusivamente por migrations, com Factories e Seeders. | implementado | `database/migrations/`, `database/factories/`, `database/seeders/` |
-| RNF03 | Interface responsiva e consistente. | TODO: confirmar | Depende da Web (Manuel) |
+| RNF03 | Interface responsiva e consistente. | implementado | Breakpoints do Tailwind; testada a 375 px sem deslocamento horizontal da página (#41, nota 040, `docs/testes-manuais.md`, capturas `screenshots/mobile-*.jpg`) |
 | RNF04 | Controlo de acesso por roles. | implementado | Gates (`Gate::define` em `AppServiceProvider`) e middleware `can:` nas rotas Web e API; `Gate::authorize` / `Gate::allowIf` para o dono da reserva |
-| RNF05 | Trabalho colaborativo registado numa ferramenta de gestão e no GitHub. | TODO: confirmar | Ver secção 11 |
+| RNF05 | Trabalho colaborativo registado numa ferramenta de gestão e no GitHub. | implementado | Repositório https://github.com/beent0/PhotoLend com 62 issues e 66 pull requests (em regra uma por issue), os quadros GitHub Projects "PhotoLend" (59 itens) e "MainKan" (62 itens), GitHub Actions com Pint e testes (nota 006) e notas de alterações em `obsidianOrganization/Changes`. Ver secção 11 |
 | RNF06 | Tráfego cifrado sobre HTTPS. | fora de âmbito | Implantação; trabalho futuro |
 | RNF07 | Rate-limiting da API (60 pedidos/min por IP). | implementado | `AppServiceProvider` (limiters `api` e `login`), `docs/api.md` |
 | RNF08 | Palavras-passe guardadas com hash. | implementado | Cast `hashed` no `User` |
 | RNF09 | Tempo de resposta inferior a 500 ms. | fora de âmbito | Não medido; trabalho futuro |
 | RNF10 | Backups diários automatizados. | fora de âmbito | Trabalho futuro |
 | RNF11 | Disponibilidade de 99,9%. | fora de âmbito | Trabalho futuro |
-| RNF12 | Acessibilidade WCAG 2.1 AA. | fora de âmbito | Só rótulos e contraste básicos (a confirmar pela Web) |
+| RNF12 | Acessibilidade WCAG 2.1 AA. | fora de âmbito (parcial) | Não houve auditoria WCAG 2.1 AA. A Web tem rótulos nos campos, `role="alert"` nos avisos de erro e `role="status"` nas mensagens de sucesso, `aria-label` e `aria-current` no menu, `aria-hidden` nos ícones e texto `sr-only` para leitores de ecrã. O diálogo de confirmação (`role="alertdialog"`, `aria-modal`) começa com o foco em "Voltar", fecha com Escape, mantém o Tab lá dentro e devolve o foco ao botão (nota 040) |
 | RNF13 | Documentação da API. | implementado | `docs/api.md` cobre todos os endpoints (Anexo A) |
-| RNF15 | Suporte de 50 utilizadores em simultâneo. | fora de âmbito | Trabalho futuro |
+| RNF14 | Suporte de 50 utilizadores em simultâneo (RNF15 na Entrega 1). | fora de âmbito | Não medido; trabalho futuro |
 
-"Fora de âmbito" segue a lista "Out of scope for P2" em `obsidianOrganization/TODO.md`. A Entrega 1 não define RNF14.
+"Fora de âmbito" segue a lista "Out of scope for P2" em `obsidianOrganization/TODO.md`. Na Entrega 1 a numeração salta do RNF13 para o RNF15 (não existe RNF14). Aqui o antigo RNF15 passou a RNF14, para a numeração ser contínua; o conteúdo não mudou.
 
-> **TODO (grupo):** confirmar a decisão "fora de âmbito" com o docente, ou removê-la.
+Os requisitos RNF06, RNF09, RNF10, RNF11 e RNF14 (e o RNF12 na sua totalidade) ficam fora de âmbito. Dizem respeito à implantação e à operação (HTTPS, tempo de resposta, cópias de segurança, disponibilidade, utilizadores em simultâneo) ou a uma auditoria formal de acessibilidade. O enunciado (secções 2 e 4) não os pede, e não se podem demonstrar num projeto local em XAMPP. Ficam como trabalho futuro.
 
 ## 4. Modelo de domínio
 
