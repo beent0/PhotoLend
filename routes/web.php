@@ -18,7 +18,7 @@ Route::middleware('auth')->group(function () {
 
     // Every authenticated user (RF02–RF07). Route names are used by App\View\Navigation (#25).
     Route::get('/catalogo', [CatalogoController::class, 'index'])->name('catalogo.index'); // #27, #28
-    Route::view('/catalogo/{equipamento}', 'em-construcao', ['title' => 'Equipamento'])->name('catalogo.show'); // #28
+    Route::get('/catalogo/{equipamento}', [CatalogoController::class, 'show'])->name('catalogo.show'); // #28
 
     Route::view('/reservas', 'em-construcao', ['title' => 'Minhas reservas'])->name('reservas.index'); // #29, #30
     Route::view('/reservas/criar', 'em-construcao', ['title' => 'Nova reserva'])->name('reservas.create'); // #29
