@@ -4,6 +4,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Web\CatalogoController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\Gestao\EmprestimoController;
+use App\Http\Controllers\Web\Gestao\ManutencaoController;
 use App\Http\Controllers\Web\Gestao\ReservaController as GestaoReservaController;
 use App\Http\Controllers\Web\HistoricoController;
 use App\Http\Controllers\Web\ReservaController;
@@ -46,7 +47,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/emprestimos', [EmprestimoController::class, 'store'])->name('emprestimos.store'); // pickup
         Route::post('/emprestimos/{emprestimo}/devolucao', [EmprestimoController::class, 'devolver'])->name('emprestimos.devolver'); // return
 
-        Route::view('/manutencoes', 'em-construcao', ['title' => 'Manutenções'])->name('manutencoes.index'); // #35
+        Route::post('/manutencoes/{manutencao}/terminar', [ManutencaoController::class, 'finish'])->name('manutencoes.finish'); // #35
+        Route::resource('manutencoes', ManutencaoController::class)
+            ->except('show')
+            ->parameters(['manutencoes' => 'manutencao']);
     });
 
     // Administrador only (RF13–RF15).
