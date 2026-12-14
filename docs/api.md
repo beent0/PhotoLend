@@ -108,7 +108,7 @@ Sorted by name (accents ignored). Optional `?search=` filters by name. `equipmen
 201
 {"data":{"category_id":5,"category_name":"Drones","description":"Drones com câmara.","created_at":"2026-12-07T00:41:22.000000Z","updated_at":"2026-12-07T00:41:22.000000Z"}}
 ```
-Name already taken: `422` `{"message":"The category name has already been taken.","errors":{"category_name":["The category name has already been taken."]}}`
+Name already taken: `422` `{"message":"Já existe uma categoria com este nome.","errors":{"category_name":["Já existe uma categoria com este nome."]}}`
 
 ### `PUT|PATCH /categorias/{id}`
 PATCH may send only the fields to change.
@@ -454,7 +454,7 @@ GET /users?per_page=2
 201
 {"data":{"user_id":4,"username":"rita","email":"rita@example.com","role":"gestor","created_at":"2026-12-07T01:11:21.000000Z"}}
 ```
-Validation errors: `422`, e.g. `{"message":"The username has already been taken. (and 2 more errors)","errors":{"username":[...],"email":[...],"password":["The password field must be at least 8 characters."]}}`
+Validation errors: `422`, e.g. `{"message":"Este nome de utilizador já está a ser usado. (and 3 more errors)","errors":{"username":["Este nome de utilizador já está a ser usado."],"email":["O campo email tem de ser um endereço de email válido."],"password":["A confirmação do campo palavra-passe não coincide.","O campo palavra-passe tem de ter pelo menos 8 caracteres."]}}`
 
 ### `PUT|PATCH /users/{id}`
 PATCH may send only the fields to change. Changing the role (RF15):
