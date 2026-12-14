@@ -428,7 +428,13 @@ Divisão por camada (tabela "Who does what" em `obsidianOrganization/TODO.md`):
 | Manuel Santos | Interface Web | Ecrãs de autenticação, layout, vistas Blade, controladores Web, dashboards, Tailwind | Autenticação Web com Breeze, registo e login por username ou email (#24, PR #69); layout e menu por papel (#25, PR #73); todas as páginas Web do utilizador, do gestor e do administrador, validação em português e verificação em telemóvel (#26 a #41); testes em `tests/Feature/Web`; secção 8 deste relatório. **Rascunho: confirmar os números das PR finais.** |
 | Yuri Moreira | API | CRUD da API REST para cada recurso, autenticação da API, rate limiting, documentação da API | TODO (Yuri): confirmar, com commits, issues e pull requests |
 
-> **TODO (grupo):** o enunciado pede que cada aluno seja responsável pela implementação completa de pelo menos um recurso, da base de dados à Web e à API. A divisão acima é por camada. Confirmar com o docente ou indicar o recurso de cada elemento.
+O trabalho foi dividido por camada, como indica a tabela acima. Como o enunciado pede que cada aluno seja responsável pela implementação completa de pelo menos um recurso, da base de dados à Web e à API, com os respetivos métodos CRUD, cada elemento é também responsável por um recurso ponta a ponta, que apresenta na defesa individual (notas em `docs/defesa-joao.md`, `docs/defesa-manuel.md` e `docs/defesa-yuri.md`):
+
+| Aluno | Recurso ponta a ponta | Base de dados | Web | API |
+|---|---|---|---|---|
+| João Bento | Manutenção | `manutencoes` (migrations `create_manutencoes_table`, `require_end_after_start`), `Manutencao`, factory e seeders | `Web/Gestao/ManutencaoController` e `resources/views/gestao/manutencoes/` | `Api/ManutencaoController`, `ManutencaoResource`, rotas `/api/manutencoes` |
+| Manuel Santos | Equipamento (com fotografias) | `equipamentos` e `equipamento_imagens`, `Equipamento`, `EquipamentoImagem`, serviço `ImagensEquipamento` | `Web/Admin/EquipamentoController`, `CatalogoController`, `resources/views/admin/equipamentos/` e `catalogo/` | `Api/EquipamentoController`, `EquipamentoResource`, rotas `/api/equipamentos` |
+| Yuri Moreira | Categoria | `categorias`, `Categoria`, factory e seeder | `Web/Admin/CategoriaController` e `resources/views/admin/categorias/` | `Api/CategoriaController`, `CategoriaResource`, rotas `/api/categorias` |
 
 > **TODO (grupo):** indicar a ferramenta de gestão de tarefas usada (GitHub Projects, Trello, Jira) e a ligação ao repositório (RNF05).
 

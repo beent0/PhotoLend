@@ -5,7 +5,7 @@ tags: [todo]
 # PhotoLend — TODO (start to finish)
 
 Sources: teacher's assignment `Projeto_PW_2026_2027.pdf`, group report `PhotoLend _ JB MS YM.pdf` (RF = functional requirement, RN = business rule, RNF = non-functional requirement).
-Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], [[003 - Fix date columns]], [[004 - API base (Sanctum auth)]], [[005 - Role middleware]], [[006 - CI with GitHub Actions]], [[007 - Auth edge case tests]], [[008 - Categorias API]], [[009 - Users API]], [[010 - Eloquent models]], [[011 - Web auth with Breeze]], [[012 - Eloquent relations]], [[013 - Factories]], [[014 - Seed sample data]], [[015 - Layout and navigation by role]], [[016 - User role guard and defaults]], [[017 - MySQL as default database]], [[018 - Overdue loans scope]], [[019 - Dashboard queries]], [[020 - Availability check]], [[021 - Create reservation]], [[022 - Approve and refuse reservation]], [[023 - Cancel reservation]], [[024 - Pickup creates loan]], [[025 - Register return]], [[026 - Maintenance makes equipment unavailable]], [[027 - Business rules tests]], [[028 - Reject empty and past periods]], [[029 - Report skeleton]], [[030 - Simpler categorias API]], [[031 - Simpler users API]], [[032 - Simpler auth API]], [[033 - Equipamentos API]], [[034 - Reservas API]], [[035 - Emprestimos API]], [[036 - Devolucoes API]], [[037 - Manutencoes API]], [[038 - Report API section]], [[039 - Report API sync]], [[040 - Web pages for every role]], [[041 - Authorization with Gates]]
+Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], [[003 - Fix date columns]], [[004 - API base (Sanctum auth)]], [[005 - Role middleware]], [[006 - CI with GitHub Actions]], [[007 - Auth edge case tests]], [[008 - Categorias API]], [[009 - Users API]], [[010 - Eloquent models]], [[011 - Web auth with Breeze]], [[012 - Eloquent relations]], [[013 - Factories]], [[014 - Seed sample data]], [[015 - Layout and navigation by role]], [[016 - User role guard and defaults]], [[017 - MySQL as default database]], [[018 - Overdue loans scope]], [[019 - Dashboard queries]], [[020 - Availability check]], [[021 - Create reservation]], [[022 - Approve and refuse reservation]], [[023 - Cancel reservation]], [[024 - Pickup creates loan]], [[025 - Register return]], [[026 - Maintenance makes equipment unavailable]], [[027 - Business rules tests]], [[028 - Reject empty and past periods]], [[029 - Report skeleton]], [[030 - Simpler categorias API]], [[031 - Simpler users API]], [[032 - Simpler auth API]], [[033 - Equipamentos API]], [[034 - Reservas API]], [[035 - Emprestimos API]], [[036 - Devolucoes API]], [[037 - Manutencoes API]], [[038 - Report API section]], [[039 - Report API sync]], [[040 - Web pages for every role]], [[041 - Authorization with Gates]], [[042 - Defense end to end resources]]
 
 ## Deadlines (2026; assignment PDF says 2025 by mistake)
 - P1 — Data layer (migrations, models, relations): 30-10-2026 ✅ delivered
@@ -15,6 +15,7 @@ Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], 
 > [!warning] Assignment rule
 > "Cada aluno deverá ser responsável pela implementação completa de, pelo menos, um recurso da aplicação, desde a sua estrutura na base de dados até à interface Web e à API, incluindo a implementação dos respetivos métodos CRUD."
 > This split is by layer, so nobody owns a resource from DB to Web to API. Confirm with the teacher that it is accepted, or have each person also own one resource end to end.
+> Resolved: each person owns one resource end to end (see [[042 - Defense end to end resources]])
 
 ## Who does what
 | Person | Layer | Owns |
@@ -136,8 +137,8 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 - [ ] Mark out-of-scope RNFs (see below)
 
 ## Defense (18-12) — individual
-- [ ] Each person can demo and explain their own layer
-- [ ] Each person can explain the parts they depend on (e.g. Manuel and Yuri explain the business rules they call)
+- [x] Each person can demo and explain their own layer ([[042 - Defense end to end resources]])
+- [x] Each person can explain the parts they depend on (e.g. Manuel and Yuri explain the business rules they call) ([[042 - Defense end to end resources]])
 
 ## Out of scope for P2
 Listed in the report but not required by the assignment. State them as future work in the PDF:
