@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Web\Admin\CategoriaController;
 use App\Http\Controllers\Web\Admin\EquipamentoController;
+use App\Http\Controllers\Web\Admin\UtilizadorController;
 use App\Http\Controllers\Web\CatalogoController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\Gestao\EmprestimoController;
@@ -63,7 +64,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('equipamentos', EquipamentoController::class)->except('index', 'show');
         Route::get('/equipamentos', fn () => redirect()->route('catalogo.index')); // old address of the list (GET only: POST creates)
 
-        Route::view('/utilizadores', 'em-construcao', ['title' => 'Utilizadores'])->name('utilizadores.index'); // #39
+        Route::get('/utilizadores', [UtilizadorController::class, 'index'])->name('utilizadores.index'); // #39
+        Route::patch('/utilizadores/{user}', [UtilizadorController::class, 'update'])->name('utilizadores.update');
     });
 });
 
