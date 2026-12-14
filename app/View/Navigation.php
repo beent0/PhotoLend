@@ -2,7 +2,6 @@
 
 namespace App\View;
 
-use App\Enums\Role;
 use App\Models\User;
 
 /**
@@ -25,7 +24,7 @@ class Navigation
         // Only the utilizador reserves and borrows equipment, so only they have their own
         // reservations and loan history. Gestor and administrador manage everyone's in Gestão,
         // and their Painel is the management one (the dashboard route sends them there).
-        if ($user->hasRole(Role::Utilizador)) {
+        if ($user->can('reservar')) {
             return [[
                 'label' => null,
                 'items' => [
@@ -45,7 +44,7 @@ class Navigation
             ],
         ]];
 
-        if ($user->hasRole(Role::Gestor, Role::Administrador)) {
+        if ($user->can('gerir')) {
             $sections[] = [
                 'label' => 'Gestão',
                 'items' => [
@@ -56,7 +55,7 @@ class Navigation
             ];
         }
 
-        if ($user->isAdmin()) {
+        if ($user->can('administrar')) {
             $sections[] = [
                 'label' => 'Administração',
                 'items' => [

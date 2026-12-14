@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Web;
 
-use App\Enums\Role;
 use App\Models\Devolucao;
 use App\Models\Emprestimo;
 use Illuminate\Database\Eloquent\Builder;
@@ -18,7 +17,7 @@ class DashboardController extends WebController
         $user = $request->user();
 
         // Gestor and administrador do not reserve: their Painel is the management one (#36)
-        if (! $user->hasRole(Role::Utilizador)) {
+        if ($user->cannot('reservar')) {
             return redirect()->route('gestao.painel');
         }
         $doUtilizador = fn (Builder $q) => $q->where('user_id', $user->user_id);

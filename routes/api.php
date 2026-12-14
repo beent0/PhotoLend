@@ -48,7 +48,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/reservas/{reserva}', [ReservaController::class, 'destroy']);
 
     // Só para o gestor e o administrador: aprovar e recusar reservas (RF08), registar levantamentos (RF09), devoluções (RF10) e manutenções (RF11)
-    Route::middleware('role:gestor,administrador')->group(function () {
+    Route::middleware('can:gerir')->group(function () {
         Route::post('/reservas/{reserva}/aprovar', [ReservaController::class, 'approve']);
         Route::post('/reservas/{reserva}/recusar', [ReservaController::class, 'refuse']);
 
@@ -90,7 +90,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // Only the administrador writes (RF13).
-    Route::middleware('role:administrador')->group(function () {
+    Route::middleware('can:administrar')->group(function () {
         // Criar uma categoria
         Route::post('/categorias', [CategoriaController::class, 'store']);
 

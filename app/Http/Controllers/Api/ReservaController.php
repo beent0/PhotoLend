@@ -24,7 +24,7 @@ class ReservaController extends Controller
 
         // O utilizador só vê as suas reservas
         $user = auth()->user();
-        if (! $user->isGestor() && ! $user->isAdmin()) {
+        if ($user->cannot('gerir')) {
             $query->where('user_id', $user->user_id);
         }
 

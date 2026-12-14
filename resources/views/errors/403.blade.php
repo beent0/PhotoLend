@@ -1,5 +1,5 @@
 {{--
-    Shown when the role middleware (EnsureUserHasRole) or abort(403) refuses a page.
+    Shown when a Gate (can: middleware, Gate::authorize, Gate::allowIf) or abort(403) refuses a page.
     Logged-in users keep the normal layout and menu; anyone else gets the guest layout.
 --}}
 <x-dynamic-component :component="auth()->check() ? 'app-layout' : 'guest-layout'" title="Sem acesso">

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Reserva;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class GatesTest extends TestCase
@@ -39,5 +40,21 @@ class GatesTest extends TestCase
         $this->assertTrue(User::factory()->gestor()->create()->can('aceder-reserva', $reserva));
         $this->assertTrue(User::factory()->administrador()->create()->can('aceder-reserva', $reserva));
         $this->assertFalse(User::factory()->create()->can('aceder-reserva', $reserva));
+    }
+
+    public function test_api_route_refuses_wrong_role_with_the_portuguese_message(): void
+    {
+        Sanctum::actingAs(User::factory()->gestor()->create());
+
+        $this->postJson('/api/categorias', ['category_name' => 'Luzes'])
+            ->assertForbidden()
+            ->assertJson(['message' => 'Não tem permissão para aceder a este recurso.']);
+    }
+
+    public function test_web_route_refuses_wrong_role(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/admin/categorias')->assertForbidden();
+
+        $this->actingAs(User::factory()->administrador()->create())->get('/admin/categorias')->assertOk();
     }
 }
