@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Web\CatalogoController;
 use App\Http\Controllers\Web\DashboardController;
+use App\Http\Controllers\Web\Gestao\EmprestimoController;
 use App\Http\Controllers\Web\Gestao\ReservaController as GestaoReservaController;
 use App\Http\Controllers\Web\HistoricoController;
 use App\Http\Controllers\Web\ReservaController;
@@ -41,7 +42,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/reservas/{reserva}/aprovar', [GestaoReservaController::class, 'approve'])->name('reservas.approve');
         Route::post('/reservas/{reserva}/recusar', [GestaoReservaController::class, 'refuse'])->name('reservas.refuse');
 
-        Route::view('/emprestimos', 'em-construcao', ['title' => 'Levantamentos e devoluções'])->name('emprestimos.index'); // #34
+        Route::get('/emprestimos', [EmprestimoController::class, 'index'])->name('emprestimos.index'); // #34
+        Route::post('/emprestimos', [EmprestimoController::class, 'store'])->name('emprestimos.store'); // pickup
+        Route::post('/emprestimos/{emprestimo}/devolucao', [EmprestimoController::class, 'devolver'])->name('emprestimos.devolver'); // return
 
         Route::view('/manutencoes', 'em-construcao', ['title' => 'Manutenções'])->name('manutencoes.index'); // #35
     });
