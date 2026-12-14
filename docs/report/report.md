@@ -297,27 +297,60 @@ Períodos: meio-abertos `[início, fim)`. Dois períodos sobrepõem-se quando `a
 
 ## 7. Principais decisões de implementação
 
-- Regras de negócio nos modelos Eloquent (`Reserva`, `Equipamento`, `Emprestimo`, `Manutencao`), chamadas tanto pela Web como pela API, para não duplicar código (`obsidianOrganization/TODO.md`; notas 019, 021).
-- Validação por guard clauses, com mensagens em português, que lançam `ValidationException`; a Web volta atrás com o erro e a API responde 422 (notas 021 a 026).
-- Consultas de dashboard nos modelos, não numa camada de serviços (nota 019).
-- Papéis num enum (`Role`) e autorização com Gates (`gerir`, `administrar`, `aceder-reserva`) em `AppServiceProvider`, usados com `can:` nas rotas Web e API, sem hierarquia; o administrador é incluído onde o gestor passa (notas 005, 015, 041).
+### 7.1 Modelo de datas
+
+- Todas as datas são `dateTime` na base de dados e `datetime` (Carbon) nos modelos, através do método `casts()`. A Entrega 1 usava `date` e `due_date`; o `due_date` foi removido e a data limite de um empréstimo é `reservas.end_date` (notas 003, 010, 028).
+- O fuso horário da aplicação é `Atlantic/Azores` (`config/app.php`). A Web mostra as datas como `dd/mm/aaaa hh:mm` e os campos usam `datetime-local`, com precisão ao minuto (nota 040).
+- Uma reserva tem de ter `fim > início` e não pode começar no passado (nota 028).
+
+### 7.2 Regra de sobreposição
+
+- Os períodos são meio-abertos `[início, fim)`. Dois períodos sobrepõem-se quando `a.início < b.fim` e `b.início < a.fim`; períodos que apenas se tocam (o fim de um é o início do outro) não colidem (issue #4, nota 020).
+- A regra está em `Equipamento::hasApprovedReservationBetween()` (RN01) e `hasMaintenanceBetween()` (RN02), usadas por `isAvailable()`, `Reserva::book()` e `approve()`. Só contam reservas aprovadas; as pendentes não bloqueiam, e só se verifica de novo ao aprovar.
+- Uma devolução liberta o equipamento; um empréstimo em atraso e não devolvido continua a bloquear o equipamento, mesmo para períodos futuros (nota 020).
+- `approve()` e `pickUp()` não comparam as datas com a data atual: uma reserva pendente pode ser aprovada depois do fim do período e uma aprovada pode ser levantada antes do início. A Web só avisa o gestor (nota 040).
+
+### 7.3 Papéis e autorização
+
+- Papéis num enum (`Role`), sem hierarquia: cada Gate lista os papéis que passam, e o administrador é listado onde o gestor passa (notas 005, 015).
+- Autorização com Gates, como na ficha 6 da unidade curricular e no projeto de referência (nota 041). Em `AppServiceProvider` estão `reservar` (só o utilizador), `gerir` (gestor e administrador), `administrar` (só o administrador) e `aceder-reserva` (o dono da reserva, o gestor ou o administrador).
+- As rotas Web e API usam o middleware `can:` com estes Gates. Quem pode aprovar, recusar ou levantar fica na rota (`can:gerir`); o dono da reserva é verificado no controlador com `Gate::authorize('aceder-reserva', $reserva)` na API e `Gate::allowIf` na Web (onde só o dono cancela) (notas 022 a 024, 041).
+- `Gate::defaultDenialResponse` dá a mesma mensagem em português em todos os 403: "Não tem permissão para aceder a este recurso." (nota 041).
 - `role` fora do `$fillable` para que um formulário ou payload da API não possa atribuir papéis (nota 016).
-- Quem pode aprovar, recusar ou levantar fica nas rotas (`can:gerir`); quem pode ver ou cancelar uma reserva (dono, gestor ou administrador) é verificado no controlador com o Gate `aceder-reserva` (notas 022 a 024, 041).
-- Datas `dateTime` convertidas para `datetime` (Carbon) nos modelos e períodos `[início, fim)` (notas 003, 010, 020, 028).
-- Uma devolução liberta o equipamento; um empréstimo em atraso e não devolvido continua a bloquear o equipamento (nota 020).
-- Chaves primárias personalizadas com chaves explícitas em todas as relações (nota 012).
+- O menu e a interface usam os mesmos Gates (`@can('reservar')`, `$user->can(...)`), por isso a regra está num só sítio.
+
+### 7.4 Regras de negócio nos modelos
+
+- As regras estão nos modelos Eloquent (`Reserva`, `Equipamento`, `Emprestimo`, `Manutencao`) e são chamadas tanto pela Web como pela API, para não duplicar código (`obsidianOrganization/TODO.md`; notas 019, 021).
+- Validação por guard clauses, com mensagens em português, que lançam `ValidationException`; a Web volta atrás com o erro e a API responde 422 (notas 021 a 026).
+- Consultas de dashboard nos modelos (`scopeActive()`, `scopeOngoing()`, `scopeOverdue()`, `countByState()`), não numa camada de serviços (nota 019).
+- Os modelos usam a propriedade `$fillable` e o método `casts()`, como o projeto de referência da unidade curricular (nota 041).
+- Chaves primárias personalizadas, com chaves explícitas em todas as relações (nota 012).
 - Apagar bloqueado (409) para categorias com equipamentos e para utilizadores com histórico, porque as chaves estrangeiras são `CASCADE` (notas 008, 009).
+
+### 7.5 Interface Web
+
+- Interface com Laravel Breeze (Blade + Tailwind 3); menu e rotas por papel (notas 011, 015).
+- Os controladores Web só chamam os modelos. Os formulários deixam a `ValidationException` do modelo voltar à página com a mensagem junto ao campo; as ações de um clique (aprovar, cancelar, terminar) usam `WebController::executar()`, que a transforma numa mensagem de erro a vermelho (nota 040).
+- As páginas de administração usam os mesmos Form Requests da API, para a Web e a API aceitarem os mesmos dados (nota 040).
+- A regra "não mudar o estado de um equipamento `emprestado` ou `manutencao`" está no controlador da API e não no modelo, por isso `Admin\EquipamentoController::update()` na Web repete-a. É uma exceção à regra de não duplicar (nota 040).
+- Só o utilizador reserva: o gestor e o administrador aprovam e registam levantamentos e devoluções, e para eles o `/dashboard` leva ao painel de gestão (nota 040).
+- O catálogo é a única lista de equipamentos (a página de listagem de administração foi removida) e a nova reserva começa no catálogo. O administrador edita e apaga a partir dele (nota 040).
+- As fotografias de equipamento ficam no disco `public` (`php artisan storage:link`) e na tabela `equipamento_imagens` (nota 040).
+- Mensagens de sucesso são notificações temporárias (toasts), que só confirmam o que o utilizador fez; os erros ficam num aviso vermelho fixo no topo (`role="alert"`), porque a ação não aconteceu e o utilizador tem de ler porquê (nota 040).
+- Caixa de confirmação própria em vez do `confirm()` do navegador, com foco no "Voltar" (nota 040).
+- Filtros em direto nas listas, com fragmentos Blade (`fragmentIf`) devolvidos a pedidos Ajax; sem JavaScript o formulário continua a funcionar (nota 040).
+- URLs em português com `Route::resourceVerbs` (`/criar` e `/editar`) (nota 040).
+
+### 7.6 API, base de dados e organização
+
 - Autenticação da API com Laravel Sanctum (token Bearer); rate limiting de 60 pedidos/min por IP e 5 tentativas/min no login (nota 004; `docs/api.md`). As decisões de detalhe da API estão na secção 9.
 - O login da API aceita o email ou o username e dá a mesma mensagem para utilizador inexistente e palavra-passe errada, para não revelar que contas existem; o logout apaga só o token do pedido, e os outros dispositivos mantêm a sessão (nota 032).
 - As respostas JSON passam por API Resources, um por modelo (`app/Http/Resources`), para o formato ser igual em todos os endpoints e nunca devolver a palavra-passe (notas 030, 031).
 - Rotas da API explícitas, uma linha por endpoint e sem `apiResource`, para se ver em `routes/api.php` que operações existem e que papel acede a cada uma (notas 030 a 037).
-- Interface Web com Laravel Breeze (Blade + Tailwind 3) (nota 011); menu e rotas por papel (nota 015).
-- Base de dados MySQL/MariaDB (XAMPP) por omissão (nota 017); testes e CI em SQLite em memória; as restrições CHECK só existem em MySQL/MariaDB (notas 017, 027, 028).
-- A migration de alteração das CHECK usa `DROP CONSTRAINT` por compatibilidade com MariaDB 10.4 (nota 028).
+- Base de dados MySQL/MariaDB (XAMPP) por omissão (nota 017); testes e CI em SQLite em memória; as restrições CHECK só existem em MySQL/MariaDB (notas 017, 027, 028). A migration de alteração das CHECK usa `DROP CONSTRAINT` por compatibilidade com MariaDB 10.4 (nota 028).
 - Dados de demonstração relativos a `now()` e contas `testuser`, `gestor`, `admin` (palavra-passe `password`) com `php artisan migrate:fresh --seed` (nota 014).
-- Divisão do trabalho por camada (base de dados e negócio; Web; API) (`obsidianOrganization/TODO.md`).
-
-> **TODO (grupo):** rever esta lista e acrescentar decisões da Web que não estejam nas notas.
+- Divisão do trabalho por camada (base de dados e negócio; Web; API) (`obsidianOrganization/TODO.md`), e cada membro é dono de um recurso de ponta a ponta para a defesa (nota 042; secção 11).
 
 ## 8. Interface Web
 
