@@ -7,6 +7,7 @@ use App\Http\Requests\StoreReservaRequest;
 use App\Http\Resources\ReservaResource;
 use App\Models\Reserva;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 // RF04, RF05, RF08: o utilizador gere as suas reservas, o gestor e o administrador veem todas.
@@ -24,7 +25,7 @@ class ReservaController extends Controller
 
         // O utilizador só vê as suas reservas
         $user = auth()->user();
-        if (! $user->isGestor() && ! $user->isAdmin()) {
+        if ($user->cannot('gerir')) {
             $query->where('user_id', $user->user_id);
         }
 
@@ -42,10 +43,7 @@ class ReservaController extends Controller
     public function show(Reserva $reserva)
     {
         // Só o dono, o gestor ou o administrador
-        $user = auth()->user();
-        if ($reserva->user_id != $user->user_id && ! $user->isGestor() && ! $user->isAdmin()) {
-            abort(403);
-        }
+        Gate::authorize('aceder-reserva', $reserva);
 
         $reserva->load('user', 'equipamentos');
 
@@ -90,10 +88,7 @@ class ReservaController extends Controller
     public function destroy(Reserva $reserva)
     {
         // Só o dono, o gestor ou o administrador
-        $user = auth()->user();
-        if ($reserva->user_id != $user->user_id && ! $user->isGestor() && ! $user->isAdmin()) {
-            abort(403);
-        }
+        Gate::authorize('aceder-reserva', $reserva);
 
         $reserva->cancel();
         $reserva->load('user', 'equipamentos');

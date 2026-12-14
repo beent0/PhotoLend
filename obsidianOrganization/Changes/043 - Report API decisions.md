@@ -6,9 +6,9 @@ branch: docs/59-report-api-decisions
 tags: [changelog, docs, report]
 ---
 
-# 041 - Report API decisions
+# 043 - Report API decisions
 
-Back to [[TODO]] · Previous: [[040 - Web pages for every role]]
+Back to [[TODO]] · Previous: [[042 - Defense end to end resources]]
 
 ## Summary
 Section 9 of the report ("Decisões") now lists every main API decision, grouped by topic, instead of five short points.
@@ -19,4 +19,5 @@ Section 9 of the report ("Decisões") now lists every main API decision, grouped
 
 ## Decisions
 - The full list lives in section 9 only. Section 7 keeps its short API points and its pointer to section 9 ([[039 - Report API sync]]).
-- No code or `docs/api.md` change: the API did not change with the Web merges.
+- The Autorização group describes the Gates (`gerir`, `administrar`, `aceder-reserva`) and `can:` routes from [[041 - Authorization with Gates]], not the old role middleware.
+- No code or `docs/api.md` change.

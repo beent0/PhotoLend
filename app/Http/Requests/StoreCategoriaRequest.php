@@ -9,7 +9,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Shared by the API and the web pages, so both validate the same way.
- * Who may create is checked by the role middleware on the route.
+ * Who may create is checked by the Gate on the route (can: middleware).
  */
 class StoreCategoriaRequest extends FormRequest
 {

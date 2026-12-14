@@ -87,7 +87,7 @@ Nota sobre RN03: a Entrega 1 diz "não anterior", ou seja, permitiria `fim = in�
 | RNF01 | Aplicação em PHP e Laravel, com MySQL e Eloquent. | implementado | `.env.example` usa `DB_CONNECTION=mysql` (nota 017) |
 | RNF02 | Base de dados gerida exclusivamente por migrations, com Factories e Seeders. | implementado | `database/migrations/`, `database/factories/`, `database/seeders/` |
 | RNF03 | Interface responsiva e consistente. | TODO: confirmar | Depende da Web (Manuel) |
-| RNF04 | Controlo de acesso por roles. | implementado | Middleware `role:` (`EnsureUserHasRole`) nas rotas Web e API |
+| RNF04 | Controlo de acesso por roles. | implementado | Gates (`Gate::define` em `AppServiceProvider`) e middleware `can:` nas rotas Web e API; `Gate::authorize` / `Gate::allowIf` para o dono da reserva |
 | RNF05 | Trabalho colaborativo registado numa ferramenta de gestão e no GitHub. | TODO: confirmar | Ver secção 11 |
 | RNF06 | Tráfego cifrado sobre HTTPS. | fora de âmbito | Implantação; trabalho futuro |
 | RNF07 | Rate-limiting da API (60 pedidos/min por IP). | implementado | `AppServiceProvider` (limiters `api` e `login`), `docs/api.md` |
@@ -281,7 +281,7 @@ A interface Web usa Laravel Breeze (Blade, Tailwind CSS 3 e Alpine.js) e está t
 
 ### 8.1 Estrutura e navegação
 
-Um único layout (`layouts/app.blade.php`) com menu por papel (nota 015). O utilizador vê Painel, Catálogo, Minhas reservas e Histórico. O gestor tem também o menu Gestão, e o administrador tem ainda o menu Administração. As rotas estão protegidas pelo middleware `role` (`role:gestor,administrador` e `role:administrador`); um papel sem acesso recebe 403.
+Um único layout (`layouts/app.blade.php`) com menu por papel (nota 015). O utilizador vê Painel, Catálogo, Minhas reservas e Histórico. O gestor tem também o menu Gestão, e o administrador tem ainda o menu Administração. As rotas estão protegidas por Gates e pelo middleware `can:` (`can:gerir` e `can:administrar`); um papel sem acesso recebe 403.
 
 | Papel | Página | Rota | Requisito |
 |---|---|---|---|
@@ -388,9 +388,10 @@ A API é REST, devolve JSON e está em `routes/api.php` (prefixo `/api`). O util
 - **O logout apaga só o token do pedido**; os outros dispositivos mantêm a sessão. Cada token tem o nome do dispositivo (`device_name`, ou `api` por omissão).
 
 #### Autorização
-- **Três níveis de rotas:** pública (só `/login`), qualquer utilizador autenticado (`auth:sanctum`) e por papel (`role:gestor,administrador` ou `role:administrador`), com a lista explícita de papéis e sem hierarquia (RNF04).
-- **A regra do dono fica no controlador:** ver ou cancelar a reserva de outro utilizador dá `403`, porque depende da reserva e não só do papel.
-- **O utilizador não vê equipamento `inativo`:** a lista não o mostra e o detalhe responde `404`, como se não existisse.
+- **Autorização com Gates** (RNF04), definidos em `AppServiceProvider`: `gerir` (gestor e administrador), `administrar` (só administrador) e `aceder-reserva` (o dono da reserva, o gestor ou o administrador). Uma recusa dá `403` com a mensagem "Não tem permissão para aceder a este recurso.".
+- **Três níveis de rotas:** pública (só `/login`), qualquer utilizador autenticado (`auth:sanctum`) e protegida por um Gate (`can:gerir` ou `can:administrar`). O papel exigido vê-se em `routes/api.php`.
+- **A regra do dono fica no controlador:** ver ou cancelar uma reserva chama `Gate::authorize('aceder-reserva', $reserva)`, porque depende da reserva e não só do papel; a reserva de outro utilizador dá `403`.
+- **O utilizador não vê equipamento `inativo`** (`cannot('gerir')`): a lista não o mostra e o detalhe responde `404`, como se não existisse. Da mesma forma, a lista de reservas só mostra as suas.
 - **O papel (`role`) está fora do `$fillable`:** nenhum pedido o consegue atribuir; só o administrador o altera em `/users`.
 
 #### Operações que existem
@@ -454,7 +455,7 @@ Executar em MariaDB/MySQL (necessário para testar as restrições CHECK), com u
 DB_CONNECTION=mysql DB_DATABASE=photolend_test php artisan test
 ```
 
-Existem 35 ficheiros `*Test.php` em `tests/` (`tests/Feature`, `tests/Feature/Api`, `tests/Feature/Auth`, `tests/Unit`). Cobrem, entre outros, as regras RN01 a RN07 (`BusinessRulesTest.php`), disponibilidade, reservas, levantamento, devolução, manutenção, middleware de papéis, factories, seeders e todos os recursos da API (um ficheiro por recurso em `tests/Feature/Api`, ver secção 9). A CI corre no GitHub Actions (nota 006).
+Existem 35 ficheiros `*Test.php` em `tests/` (`tests/Feature`, `tests/Feature/Api`, `tests/Feature/Auth`, `tests/Unit`). Cobrem, entre outros, as regras RN01 a RN07 (`BusinessRulesTest.php`), disponibilidade, reservas, levantamento, devolução, manutenção, Gates, factories, seeders e todos os recursos da API (um ficheiro por recurso em `tests/Feature/Api`, ver secção 9). A CI corre no GitHub Actions (nota 006).
 
 > **TODO (grupo):** acrescentar o resultado da última execução (nº de testes e estado) na data da entrega.
 
@@ -468,7 +469,13 @@ Divisão por camada (tabela "Who does what" em `obsidianOrganization/TODO.md`):
 | Manuel Santos | Interface Web | Ecrãs de autenticação, layout, vistas Blade, controladores Web, dashboards, Tailwind | Autenticação Web com Breeze, registo e login por username ou email (#24, PR #69); layout e menu por papel (#25, PR #73); todas as páginas Web do utilizador, do gestor e do administrador, validação em português e verificação em telemóvel (#26 a #41); testes em `tests/Feature/Web`; secção 8 deste relatório. **Rascunho: confirmar os números das PR finais.** |
 | Yuri Moreira | API | CRUD da API REST para cada recurso, autenticação da API, rate limiting, documentação da API | TODO (Yuri): confirmar, com commits, issues e pull requests |
 
-> **TODO (grupo):** o enunciado pede que cada aluno seja responsável pela implementação completa de pelo menos um recurso, da base de dados à Web e à API. A divisão acima é por camada. Confirmar com o docente ou indicar o recurso de cada elemento.
+O trabalho foi dividido por camada, como indica a tabela acima. Como o enunciado pede que cada aluno seja responsável pela implementação completa de pelo menos um recurso, da base de dados à Web e à API, com os respetivos métodos CRUD, cada elemento é também responsável por um recurso ponta a ponta, que apresenta na defesa individual (notas em `docs/defesa-joao.md`, `docs/defesa-manuel.md` e `docs/defesa-yuri.md`):
+
+| Aluno | Recurso ponta a ponta | Base de dados | Web | API |
+|---|---|---|---|---|
+| João Bento | Manutenção | `manutencoes` (migrations `create_manutencoes_table`, `require_end_after_start`), `Manutencao`, factory e seeders | `Web/Gestao/ManutencaoController` e `resources/views/gestao/manutencoes/` | `Api/ManutencaoController`, `ManutencaoResource`, rotas `/api/manutencoes` |
+| Manuel Santos | Equipamento (com fotografias) | `equipamentos` e `equipamento_imagens`, `Equipamento`, `EquipamentoImagem`, serviço `ImagensEquipamento` | `Web/Admin/EquipamentoController`, `CatalogoController`, `resources/views/admin/equipamentos/` e `catalogo/` | `Api/EquipamentoController`, `EquipamentoResource`, rotas `/api/equipamentos` |
+| Yuri Moreira | Categoria | `categorias`, `Categoria`, factory e seeder | `Web/Admin/CategoriaController` e `resources/views/admin/categorias/` | `Api/CategoriaController`, `CategoriaResource`, rotas `/api/categorias` |
 
 > **TODO (grupo):** indicar a ferramenta de gestão de tarefas usada (GitHub Projects, Trello, Jira) e a ligação ao repositório (RNF05).
 

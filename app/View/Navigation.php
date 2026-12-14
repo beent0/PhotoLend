@@ -2,14 +2,13 @@
 
 namespace App\View;
 
-use App\Enums\Role;
 use App\Models\User;
 
 /**
  * The web menu, filtered by role (#25, RNF04). One list feeds both the desktop
  * bar and the mobile menu in layouts/navigation.blade.php.
  *
- * It must match the role middleware in routes/web.php: NavigationTest opens
+ * It must match the Gates (can: middleware) in routes/web.php: NavigationTest opens
  * every link as each role and expects 200, so a link the user cannot open fails.
  */
 class Navigation
@@ -25,7 +24,7 @@ class Navigation
         // Only the utilizador reserves and borrows equipment, so only they have their own
         // reservations and loan history. Gestor and administrador manage everyone's in Gestão,
         // and their Painel is the management one (the dashboard route sends them there).
-        if ($user->hasRole(Role::Utilizador)) {
+        if ($user->can('reservar')) {
             return [[
                 'label' => null,
                 'items' => [
@@ -45,7 +44,7 @@ class Navigation
             ],
         ]];
 
-        if ($user->hasRole(Role::Gestor, Role::Administrador)) {
+        if ($user->can('gerir')) {
             $sections[] = [
                 'label' => 'Gestão',
                 'items' => [
@@ -56,7 +55,7 @@ class Navigation
             ];
         }
 
-        if ($user->isAdmin()) {
+        if ($user->can('administrar')) {
             $sections[] = [
                 'label' => 'Administração',
                 'items' => [

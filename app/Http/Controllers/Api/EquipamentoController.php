@@ -31,7 +31,7 @@ class EquipamentoController extends Controller
 
         // O utilizador não vê equipamentos inativos
         $user = auth()->user();
-        if (! $user->isGestor() && ! $user->isAdmin()) {
+        if ($user->cannot('gerir')) {
             $query->where('state', '!=', 'inativo');
         }
 
@@ -75,7 +75,7 @@ class EquipamentoController extends Controller
     {
         // Para o utilizador, um equipamento inativo é como se não existisse
         $user = auth()->user();
-        if ($equipamento->state === 'inativo' && ! $user->isGestor() && ! $user->isAdmin()) {
+        if ($equipamento->state === 'inativo' && $user->cannot('gerir')) {
             abort(404);
         }
 

@@ -11,7 +11,7 @@ use Illuminate\Validation\Rules\Password;
 
 /**
  * RF15. An administrador creates an account. Shared by the API and the web pages.
- * Who may create is checked by the role middleware on the route.
+ * Who may create is checked by the Gate on the route (can: middleware).
  */
 class StoreUserRequest extends FormRequest
 {
