@@ -76,8 +76,8 @@ Uma manutenção é um período em que um equipamento não pode ser reservado (R
 1. **Web, `gestor`**, menu Manutenções: lista "em curso" (a manutenção em aberto do seed). Nova manutenção sobre um equipamento com reserva aprovada futura (ver "Reservas" aprovadas) → erro "O equipamento tem reservas aprovadas nesse período." no formulário, com os campos mantidos.
 2. Criar uma manutenção que começa já num equipamento livre → aparece "Manutenção registada."; no catálogo o equipamento fica "em manutenção". Editar o motivo e o fim. Terminar → o equipamento volta a disponível. Criar outra com início futuro e apagá-la; tentar apagar a que já começou → erro.
 3. **API com curl** (gestor):
-   - Criar (201):
-     `curl -s -X POST http://localhost:8000/api/manutencoes -H "Accept: application/json" -H "Content-Type: application/json" -H "Authorization: Bearer $G" -d '{"equipment_id":3,"motive":"Limpeza geral","start_date":"2027-02-01 09:00","end_date":"2027-02-03 18:00"}'`
+   - Criar (201), no Sennheiser EW 112P G4 (id 12: depois de `migrate:fresh --seed` não tem reservas nem manutenções):
+     `curl -s -X POST http://localhost:8000/api/manutencoes -H "Accept: application/json" -H "Content-Type: application/json" -H "Authorization: Bearer $G" -d '{"equipment_id":12,"motive":"Limpeza geral","start_date":"2027-02-01 09:00","end_date":"2027-02-03 18:00"}'`
    - 422 com mensagem em português: o mesmo pedido com `"end_date":"2027-01-01 09:00"` → `"A data de fim tem de ser posterior à data de início."`
    - 403 com o papel errado: `GET /api/manutencoes` com `Authorization: Bearer $U` → `{"message":"Não tem permissão para aceder a este recurso."}`
    - PATCH: `curl -s -X PATCH .../api/manutencoes/<id> -d '{"motive":"Limpeza e calibração"}'` (200). DELETE da manutenção futura → 204; DELETE de uma em curso → 409.
