@@ -1,10 +1,36 @@
-# PhotoLend — Plataforma de Partilha de Equipamentos de Fotografia e Vídeo
+**Universidade dos Açores**
 
-Programação Web, 2026/2027 — Entrega 2 (Camada de Negócio + Interface), 11-12-2026
+Faculdade de Ciências e Tecnologia
+
+Departamento de Informática
+
+Licenciatura em Informática, 3.º ano
+
+Programação Web, 2026/2027
+
+Docente: Nádia Medeiros
+
+Entrega 2 (Camada de Negócio + Interface), 11-12-2026
+
+# PhotoLend — Plataforma de Partilha de Equipamentos de Fotografia e Vídeo
 
 Autores: Manuel Santos, Yuri Moreira, João Bento
 
-> **TODO (grupo):** acrescentar capa (curso, unidade curricular, docente, data) e índice ao converter para PDF.
+## Índice
+
+1. Âmbito e contexto
+2. Análise do problema
+3. Requisitos
+4. Modelo de domínio
+5. Modelo da base de dados
+6. Estados
+7. Principais decisões de implementação
+8. Interface Web
+9. API RESTful
+10. Testes
+11. Contribuição de cada elemento
+
+Anexo A — Documentação da API
 
 ---
 
@@ -26,11 +52,15 @@ Pontos que o problema exige resolver:
 - Atribuir responsabilidades diferentes a três tipos de utilizador.
 - Apresentar dashboards para o utilizador e para a gestão.
 
-> **TODO (grupo):** rever e, se necessário, completar esta análise com a perspetiva do grupo (por exemplo, exemplos de utilização).
+### Exemplos de utilização
+
+1. **Reservar para um fim de semana.** O utilizador abre o `/catalogo`, indica a sexta às 18:00 e a segunda às 09:00, e só vê o equipamento livre nesse período. Escolhe uma câmara e uma lente, preenche a nova reserva e submete. `Reserva::book()` verifica as regras RN01 e RN02 e a reserva fica `pendente`; o utilizador pode cancelá-la enquanto não for levantada.
+2. **Aprovar, entregar e receber com dano.** O gestor abre `/gestao/reservas`, aprova a reserva (`aprovada`) e, quando o utilizador chega, regista o levantamento em `/gestao/emprestimos`: `Reserva::pickUp()` cria o empréstimo e o equipamento passa a `emprestado`. No fim, o gestor regista a devolução com o estado final `danificado`: `Emprestimo::registerReturn()` cria a devolução e o equipamento passa a `manutencao`, até o gestor terminar a manutenção.
+3. **Preparar o catálogo.** O administrador cria a categoria "Lentes" em `/admin/categorias` e depois um equipamento dessa categoria em `/admin/equipamentos/criar`, com número de série, marca, modelo e fotografias. O equipamento fica `disponivel` e aparece no catálogo de todos.
 
 ## 3. Requisitos
 
-Numeração e texto copiados da Entrega 1. A coluna "Estado" indica o que existe no código à data de redação; o significado é: **implementado** (existe e tem teste ou rota), **parcial** (regra de negócio nos modelos, mas falta Web e/ou API), **não encontrado** (nada no código).
+Numeração e texto copiados da Entrega 1. A coluna "Estado" indica o que existe no código à data de redação; **implementado** significa que existe e tem teste ou rota. Nenhum requisito ficou como parcial ou por encontrar.
 
 ### 3.1 Tipos de utilizador
 
@@ -44,27 +74,26 @@ Três papéis, guardados no campo `role` da tabela `users` (enum `App\Enums\Role
 
 | Id | Requisito | Estado | Onde no código |
 |---|---|---|---|
-| RF01 | Registar-se, iniciar e terminar sessão. | implementado | Web: Breeze (`routes/auth.php`); API: `POST /api/login`, `POST /api/logout` |
-| RF02 | Consultar o catálogo de equipamentos e pesquisar por nome, marca ou categoria. | parcial | API: `GET /api/equipamentos` (`?search=`, `?category_id=`); Web `/catalogo` é uma página "em construção" (`routes/web.php`) |
-| RF03 | Ver o estado de cada equipamento e verificar a disponibilidade para um intervalo de datas. | parcial | `Equipamento::isAvailable()`; API: `GET /api/equipamentos?inicio=&fim=` e `?state=`; sem página |
-| RF04 | Criar uma reserva escolhendo um ou mais equipamentos e o período. | parcial | `Reserva::book()`; API: `POST /api/reservas`; sem página |
-| RF05 | Consultar as suas reservas e o respetivo estado, e cancelar reservas ainda não levantadas. | parcial | `Reserva::cancel()`; API: `GET /api/reservas`, `DELETE /api/reservas/{id}` (cancela); `/reservas` em construção |
-| RF06 | Consultar o histórico dos seus empréstimos e devoluções. | não encontrado | `/historico` em construção; nenhuma consulta no código |
-| RF07 | Ver o seu dashboard, com reservas ativas, próximas devoluções e histórico. | parcial | `Reserva::scopeActive()`; `dashboard` é a vista por omissão do Breeze. TODO: confirmar |
-| RF08 | Ver todas as reservas e aprová-las ou recusá-las. | parcial | `Reserva::approve()`, `refuse()`; API: `POST /api/reservas/{id}/aprovar` e `/recusar`; `/gestao/reservas` em construção |
-| RF09 | Registar o levantamento de uma reserva aprovada (cria o empréstimo). | parcial | `Reserva::pickUp()`; API: `POST /api/emprestimos`; `/gestao/emprestimos` em construção |
-| RF10 | Registar a devolução, indicando data e estado final do material. | parcial | `Emprestimo::registerReturn()`; API: `POST /api/devolucoes`; sem página |
-| RF11 | Registar períodos de manutenção, o que torna o equipamento indisponível nesse intervalo. | parcial | `Equipamento::startMaintenance()`, `Manutencao::finish()`; API: `/api/manutencoes` (agendar, corrigir, terminar, apagar); `/gestao/manutencoes` em construção |
-| RF12 | Ver o dashboard de gestão: equipamentos por estado, empréstimos em curso e atrasos. | parcial | `Equipamento::countByState()`, `Emprestimo::scopeOngoing()`, `scopeOverdue()`; API: `GET /api/emprestimos?em_curso=1` e `?atrasados=1`; `/gestao/painel` em construção |
-| RF13 | Gerir categorias (criar, listar, editar, apagar). | parcial | API: `/api/categorias` (CRUD, escrita só administrador); Web `/admin/categorias` em construção |
-| RF14 | Gerir equipamentos (criar, listar, editar, apagar). | parcial | API: `/api/equipamentos` (CRUD, escrita só administrador); Web `/admin/equipamentos` em construção |
-| RF15 | Gerir utilizadores e atribuir-lhes papéis. | parcial | API: `/api/users` (CRUD, só administrador); Web `/admin/utilizadores` em construção |
+| RF01 | Registar-se, iniciar e terminar sessão. | implementado | Web: `/register`, `/login` e terminar sessão (Breeze, `routes/auth.php`); API: `POST /api/login`, `POST /api/logout` |
+| RF02 | Consultar o catálogo de equipamentos e pesquisar por nome, marca ou categoria. | implementado | Web: `/catalogo` (`CatalogoController::index`, pesquisa e filtros em direto); API: `GET /api/equipamentos` (`?search=`, `?category_id=`) |
+| RF03 | Ver o estado de cada equipamento e verificar a disponibilidade para um intervalo de datas. | implementado | `Equipamento::isAvailable()`; Web: `/catalogo?inicio=&fim=` e `/catalogo/{equipamento}` (explica porque não está livre); API: `GET /api/equipamentos?inicio=&fim=` e `?state=` |
+| RF04 | Criar uma reserva escolhendo um ou mais equipamentos e o período. | implementado | `Reserva::book()`; Web: `GET /reservas/criar` e `POST /reservas`; API: `POST /api/reservas` |
+| RF05 | Consultar as suas reservas e o respetivo estado, e cancelar reservas ainda não levantadas. | implementado | `Reserva::cancel()`; Web: `GET /reservas` e `DELETE /reservas/{reserva}`; API: `GET /api/reservas`, `DELETE /api/reservas/{id}` (cancela) |
+| RF06 | Consultar o histórico dos seus empréstimos e devoluções. | implementado | Web: `/historico` (`HistoricoController`); a API não tem um endpoint só do histórico do utilizador (`GET /api/emprestimos` e `/api/devolucoes` são da gestão) |
+| RF07 | Ver o seu dashboard, com reservas ativas, próximas devoluções e histórico. | implementado | Web: `/dashboard` (`DashboardController`: `Reserva::scopeActive()`, `Emprestimo::scopeOngoing()` e as últimas 5 devoluções); só Web |
+| RF08 | Ver todas as reservas e aprová-las ou recusá-las. | implementado | `Reserva::approve()`, `refuse()`; Web: `/gestao/reservas`, `POST /gestao/reservas/{reserva}/aprovar` e `/recusar`; API: `POST /api/reservas/{id}/aprovar` e `/recusar` |
+| RF09 | Registar o levantamento de uma reserva aprovada (cria o empréstimo). | implementado | `Reserva::pickUp()`; Web: `/gestao/emprestimos` e `POST /gestao/emprestimos`; API: `POST /api/emprestimos` |
+| RF10 | Registar a devolução, indicando data e estado final do material. | implementado | `Emprestimo::registerReturn()`; Web: `POST /gestao/emprestimos/{emprestimo}/devolucao`; API: `POST /api/devolucoes` |
+| RF11 | Registar períodos de manutenção, o que torna o equipamento indisponível nesse intervalo. | implementado | `Equipamento::startMaintenance()`, `Manutencao::finish()`; Web: `/gestao/manutencoes` (listar, criar, editar, terminar, apagar); API: `/api/manutencoes` (agendar, corrigir, terminar, apagar) |
+| RF12 | Ver o dashboard de gestão: equipamentos por estado, empréstimos em curso e atrasos. | implementado | `Equipamento::countByState()`, `Emprestimo::scopeOngoing()`, `scopeOverdue()`; Web: `/gestao/painel` (`PainelController`); API: `GET /api/emprestimos?em_curso=1` e `?atrasados=1` |
+| RF13 | Gerir categorias (criar, listar, editar, apagar). | implementado | Web: `/admin/categorias` (`CategoriaController`); API: `/api/categorias` (CRUD, escrita só administrador) |
+| RF14 | Gerir equipamentos (criar, listar, editar, apagar). | implementado | Web: `/admin/equipamentos/criar`, `/admin/equipamentos/{id}/editar`, gravar e apagar; a lista é o `/catalogo`; API: `/api/equipamentos` (CRUD, escrita só administrador) |
+| RF15 | Gerir utilizadores e atribuir-lhes papéis. | implementado | Web: `/admin/utilizadores` (listar e mudar o papel); API: `/api/users` (CRUD, só administrador). Criar e apagar utilizadores só pela API |
+| RF16 | Disponibilizar uma API RESTful com operações CRUD sobre os recursos. | implementado | `routes/api.php` e `docs/api.md`. CRUD completo em `categorias`, `equipamentos`, `users` e `manutencoes` (em `manutencoes`, só `PATCH` para atualizar e só se apaga o que ainda não começou). `reservas`: criar, listar, ver, cancelar (`DELETE`), aprovar e recusar. `emprestimos` e `devolucoes`: criar, listar e ver, pois são registos do que aconteceu e não se editam nem se apagam. Ver secção 9 |
 
-> **TODO (grupo):** atualizar a coluna "Estado" na versão final, depois de a Web estar completa. A parte da API reflete o código em 14-12-2026; a parte da Web reflete o código em 08-12-2026.
+A tabela reflete o código em 14-12-2026.
 
-Nota da Entrega 1: o RNF13 refere "RF16", que não está definido. 
-
-> **TODO (grupo):** definir o RF16. Sugestão: API RESTful com operações CRUD sobre os recursos (enunciado, secção 2).
+O RF16 não está definido na Entrega 1, embora o RNF13 lhe faça referência. Vem do enunciado (secção 2), que pede uma API RESTful com operações CRUD sobre os recursos.
 
 ### 3.3 Regras de negócio
 

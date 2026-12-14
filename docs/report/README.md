@@ -17,7 +17,7 @@ Option 2, pandoc (joins the files in this order, so `api.md` lands under "Anexo 
 
 ```
 cd docs/report
-pandoc report.md ../api.md -o report.pdf
+pandoc report.md ../api.md --toc -o report.pdf
 ```
 
 Mermaid does not render in pandoc. Export the diagram to PNG first, for example by pasting the code block of `diagrams/er.md` into https://mermaid.live, or with `npx @mermaid-js/mermaid-cli -i diagrams/er.md -o diagrams/er.png`. Then add `![ER diagram](diagrams/er.png)` to section 5 of `report.md`.
