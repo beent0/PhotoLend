@@ -96,7 +96,7 @@ Nota sobre RN03: a Entrega 1 diz "não anterior", ou seja, permitiria `fim = in�
 | RNF10 | Backups diários automatizados. | fora de âmbito | Trabalho futuro |
 | RNF11 | Disponibilidade de 99,9%. | fora de âmbito | Trabalho futuro |
 | RNF12 | Acessibilidade WCAG 2.1 AA. | fora de âmbito | Só rótulos e contraste básicos (a confirmar pela Web) |
-| RNF13 | Documentação da API. | implementado | `docs/api.md` cobre todos os endpoints |
+| RNF13 | Documentação da API. | implementado | `docs/api.md` cobre todos os endpoints (Anexo A) |
 | RNF15 | Suporte de 50 utilizadores em simultâneo. | fora de âmbito | Trabalho futuro |
 
 "Fora de âmbito" segue a lista "Out of scope for P2" em `obsidianOrganization/TODO.md`. A Entrega 1 não define RNF14.
@@ -300,7 +300,7 @@ Capturas de ecrã esperadas em `screenshots/` (os ficheiros ainda não existem):
 
 ## 9. API RESTful
 
-Documentação completa, endpoint a endpoint, com campos, exemplos e erros: [../api.md](../api.md).
+A documentação completa, endpoint a endpoint, com campos, exemplos e erros, está no Anexo A (`docs/api.md` no repositório).
 
 A API é REST, devolve JSON e está em `routes/api.php` (prefixo `/api`). O utilizador faz `POST /api/login`, recebe um token (Laravel Sanctum) e envia-o em todos os outros pedidos no cabeçalho `Authorization: Bearer <token>`. O acesso depende do papel (RNF04): `utilizador`, `gestor` e `administrador`.
 
@@ -375,3 +375,7 @@ Divisão por camada (tabela "Who does what" em `obsidianOrganization/TODO.md`):
 > **TODO (grupo):** o enunciado pede que cada aluno seja responsável pela implementação completa de pelo menos um recurso, da base de dados à Web e à API. A divisão acima é por camada. Confirmar com o docente ou indicar o recurso de cada elemento.
 
 > **TODO (grupo):** indicar a ferramenta de gestão de tarefas usada (GitHub Projects, Trello, Jira) e a ligação ao repositório (RNF05).
+
+## Anexo A — Documentação da API
+
+Este anexo reproduz o ficheiro `docs/api.md` do repositório, que documenta cada endpoint da API (RNF13). Está escrito em inglês, como é habitual na documentação técnica de APIs; as mensagens de erro devolvidas pela API estão em português.
