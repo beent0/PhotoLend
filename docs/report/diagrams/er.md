@@ -12,6 +12,7 @@ erDiagram
     reservas ||--o| emprestimos : "origina (reservation_id)"
     emprestimos ||--o| devolucoes : "termina em (loan_id)"
     equipamentos ||--o{ manutencoes : "tem (equipment_id)"
+    equipamentos ||--o{ equipamento_imagens : "tem fotografias (equipment_id)"
 
     users {
         bigint user_id PK
@@ -81,6 +82,14 @@ erDiagram
         datetime start_date
         datetime end_date "nullable; CHECK NULL ou > start_date (MySQL/MariaDB)"
         text motive
+        timestamp created_at "nullable"
+        timestamp updated_at "nullable"
+    }
+    equipamento_imagens {
+        bigint image_id PK
+        bigint equipment_id FK
+        string path
+        smallint position "default 0; 0 = capa"
         timestamp created_at "nullable"
         timestamp updated_at "nullable"
     }

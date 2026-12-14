@@ -161,11 +161,17 @@ Relações (Entrega 1, secção 4), confirmadas nas migrations e nos modelos:
 
 A regra "uma reserva inclui, no mínimo, um equipamento" (1..*) é garantida por `Reserva::book()`, não pela base de dados.
 
-> **TODO (João):** atualizar o diagrama de domínio da Entrega 1 (datas `dateTime`, sem `due_date`, com `manager_id`) e inseri-lo aqui como imagem.
+Diagrama do modelo de domínio (Mermaid: [diagrams/dominio.md](diagrams/dominio.md)):
+
+![Modelo de domínio](diagrams/dominio.png)
+
+Alterações em relação ao diagrama da Entrega 1: `due_date` removido (a data limite do empréstimo é `reservas.end_date`); datas `dateTime`; acrescentado `emprestimos.manager_id`; acrescentada a tabela `equipamento_imagens` (fotografias do equipamento, nota 040).
 
 ## 5. Modelo da base de dados
 
-Diagrama ER: [diagrams/er.md](diagrams/er.md) (Mermaid; exportar para PNG para o PDF, ver `README.md`).
+Diagrama ER (Mermaid: [diagrams/er.md](diagrams/er.md)):
+
+![Diagrama ER](diagrams/er.png)
 
 Todas as chaves primárias têm nomes próprios (`user_id`, `category_id`, ...), não `id`. Chaves estrangeiras com `ON DELETE CASCADE`. Todas as tabelas têm `created_at` e `updated_at` (nullable), exceto indicação em contrário.
 
@@ -252,7 +258,18 @@ CHECK `chk_reservas_dates`: `end_date > start_date`. Só criado em MySQL/MariaDB
 
 CHECK `chk_manutencoes_dates`: `end_date IS NULL OR end_date > start_date`. Só em MySQL/MariaDB.
 
-### 5.9 Tabelas do framework
+### 5.9 `equipamento_imagens`
+
+Acrescentada na Entrega 2 (migration `2026_12_14_000000_create_equipamento_imagens_table.php`, nota 040).
+
+| Coluna | Tipo | Nulo | Chave / notas |
+|---|---|---|---|
+| image_id | bigint unsigned | não | PK |
+| equipment_id | bigint unsigned | não | FK para `equipamentos.equipment_id`, CASCADE |
+| path | varchar(255) | não | caminho do ficheiro no disco público |
+| position | smallint unsigned | não | por omissão 0; a de posição 0 é a capa |
+
+### 5.10 Tabelas do framework
 
 `password_reset_tokens`, `sessions` (migration de `users`) e `personal_access_tokens` (Sanctum, tokens da API) são geradas pelo Laravel e não fazem parte do modelo de domínio.
 
