@@ -425,7 +425,7 @@ Divisão por camada (tabela "Who does what" em `obsidianOrganization/TODO.md`):
 | Elemento | Camada | Responsabilidade planeada | Contribuição concreta |
 |---|---|---|---|
 | João Bento | Base de dados e lógica de negócio | Migrations, modelos, relações, factories, seeders, papéis, regras de negócio RN01 a RN07 partilhadas por Web e API | TODO (João): confirmar, com commits, issues e pull requests |
-| Manuel Santos | Interface Web | Ecrãs de autenticação, layout, vistas Blade, controladores Web, dashboards, Tailwind | TODO (Manuel): confirmar, com commits, issues e pull requests |
+| Manuel Santos | Interface Web | Ecrãs de autenticação, layout, vistas Blade, controladores Web, dashboards, Tailwind | Autenticação Web com Breeze, registo e login por username ou email (#24, PR #69); layout e menu por papel (#25, PR #73); todas as páginas Web do utilizador, do gestor e do administrador, validação em português e verificação em telemóvel (#26 a #41); testes em `tests/Feature/Web`; secção 8 deste relatório. **Rascunho: confirmar os números das PR finais.** |
 | Yuri Moreira | API | CRUD da API REST para cada recurso, autenticação da API, rate limiting, documentação da API | TODO (Yuri): confirmar, com commits, issues e pull requests |
 
 > **TODO (grupo):** o enunciado pede que cada aluno seja responsável pela implementação completa de pelo menos um recurso, da base de dados à Web e à API. A divisão acima é por camada. Confirmar com o docente ou indicar o recurso de cada elemento.
