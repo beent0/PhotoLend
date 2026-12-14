@@ -33,7 +33,7 @@ Contas do seeder: `testuser` (utilizador), `gestor`, `admin`. A palavra-passe es
 
 | O quê | Ficheiro |
 |---|---|
-| Rotas e papéis | `routes/web.php` (middleware `role:gestor,administrador`, `role:administrador`) |
+| Rotas e papéis | `routes/web.php` (middleware `can:gerir`, `can:administrar`; Gates em `AppServiceProvider`) |
 | Controladores do utilizador | `app/Http/Controllers/Web/{Catalogo,Reserva,Historico,Dashboard}Controller.php` |
 | Controladores do gestor | `app/Http/Controllers/Web/Gestao/` |
 | Controladores do administrador | `app/Http/Controllers/Web/Admin/` |
@@ -53,7 +53,7 @@ Porque estão nos modelos (`Reserva::book()`, `approve()`, `pickUp()`...), e a W
 O modelo lança `ValidationException` com a mensagem em português. Num formulário, o Laravel volta à página anterior com o erro no campo e os valores mantidos (`old()`). Nos botões de ação, `WebController::executar()` apanha a exceção e põe a mensagem num aviso vermelho (`session('error')`).
 
 **Como funciona o controlo de acesso?**
-Middleware `role` nas rotas (`role:gestor,administrador`, `role:administrador`); o menu só mostra o que o papel pode abrir. Cancelar uma reserva é verificado no controlador (só o dono): outro utilizador recebe 403. `role` não está no `$fillable`, por isso só muda pela página de utilizadores.
+Gates definidos em `AppServiceProvider` (`reservar`, `gerir`, `administrar`, `aceder-reserva`) e middleware `can:` nas rotas (`can:gerir`, `can:administrar`); o menu só mostra o que o papel pode abrir. Cancelar uma reserva é verificado no controlador com `Gate::allowIf` (só o dono): outro utilizador recebe 403. `role` não está no `$fillable`, por isso só muda pela página de utilizadores.
 
 **Como se verifica a disponibilidade?**
 `Equipamento::isAvailable($inicio, $fim)`: não pode estar inativo, nem ter reserva aprovada sem devolução que se sobreponha, nem manutenção nesse período. Os períodos são `[início, fim)`, por isso uma reserva que acaba às 10:00 não choca com outra que começa às 10:00.

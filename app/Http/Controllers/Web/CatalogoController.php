@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Web;
 
-use App\Enums\Role;
 use App\Models\Categoria;
 use App\Models\Equipamento;
 use App\View\Estado;
@@ -19,7 +18,7 @@ class CatalogoController extends WebController
     public function index(Request $request): View|string
     {
         $user = $request->user();
-        $veInativos = $user->isGestor() || $user->isAdmin();
+        $veInativos = $user->can('gerir');
 
         $filtros = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
@@ -74,9 +73,9 @@ class CatalogoController extends WebController
             'periodo' => $periodo,
             // Equipamento já escolhido para uma nova reserva ("Adicionar equipamento")
             'selecao' => SelecaoReserva::doPedido($request),
-            'podeReservar' => $request->user()->hasRole(Role::Utilizador),
+            'podeReservar' => $request->user()->can('reservar'),
             // The administrador edits and deletes equipment from the catalogue (RF14, #38)
-            'podeGerir' => $request->user()->isAdmin(),
+            'podeGerir' => $request->user()->can('administrar'),
         ])->fragmentIf($request->ajax(), 'resultados');
     }
 
@@ -85,7 +84,7 @@ class CatalogoController extends WebController
         $user = $request->user();
 
         // Para o utilizador, um equipamento inativo é como se não existisse (como na API)
-        abort_if($equipamento->state === 'inativo' && ! $user->isGestor() && ! $user->isAdmin(), 404);
+        abort_if($equipamento->state === 'inativo' && $user->cannot('gerir'), 404);
         $equipamento->load('imagens');
 
         $filtros = $request->validate([
@@ -137,9 +136,9 @@ class CatalogoController extends WebController
             'reservasOcupadas' => $reservasOcupadas,
             'manutencoes' => $manutencoes,
             'selecao' => SelecaoReserva::doPedido($request),
-            'podeReservar' => $request->user()->hasRole(Role::Utilizador),
+            'podeReservar' => $request->user()->can('reservar'),
             // The administrador edits and deletes equipment from the catalogue (RF14, #38)
-            'podeGerir' => $request->user()->isAdmin(),
+            'podeGerir' => $request->user()->can('administrar'),
         ]);
     }
 }

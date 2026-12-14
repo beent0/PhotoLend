@@ -9,7 +9,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Only checks the format. The rules (valid final state, loan not returned yet)
- * are in Emprestimo::registerReturn(). Who may register a return is checked by the role middleware on the route.
+ * are in Emprestimo::registerReturn(). Who may register a return is checked by the Gate on the route (can: middleware).
  */
 class StoreDevolucaoRequest extends FormRequest
 {

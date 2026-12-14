@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,9 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->throttleApi(); // uses the 'api' limiter in AppServiceProvider
 
-        $middleware->alias([
-            'role' => EnsureUserHasRole::class, // e.g. role:gestor,administrador
-        ]);
+        // Visitante sem sessão vai para o login
+        $middleware->redirectGuestsTo(fn (Request $request) => route('login'));
+
+        // Quem já tem sessão e abre o login ou o registo vai para o painel
+        $middleware->redirectUsersTo(fn (Request $request) => route('dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // A form bigger than post_max_size (e.g. many photos at once): back to the form with a message

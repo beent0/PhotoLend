@@ -3,12 +3,10 @@
 namespace App\Models;
 
 use Database\Factories\CategoriaFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['category_name', 'description'])]
 class Categoria extends Model
 {
     /** @use HasFactory<CategoriaFactory> */
@@ -17,6 +15,11 @@ class Categoria extends Model
     protected $table = 'categorias';
 
     protected $primaryKey = 'category_id';
+
+    protected $fillable = [
+        'category_name',
+        'description',
+    ];
 
     /**
      * @return HasMany<Equipamento, $this>

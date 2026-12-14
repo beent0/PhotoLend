@@ -9,7 +9,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Only checks the format. The rules (end after start, no approved reservation in the period)
- * are in Equipamento::startMaintenance(). Who may register a maintenance is checked by the role middleware on the route.
+ * are in Equipamento::startMaintenance(). Who may register a maintenance is checked by the Gate on the route (can: middleware).
  */
 class StoreManutencaoRequest extends FormRequest
 {

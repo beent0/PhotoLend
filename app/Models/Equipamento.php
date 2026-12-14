@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Database\Factories\EquipamentoFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,7 +15,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
-#[Fillable(['category_id', 'serial_number', 'brand', 'model', 'state', 'description'])]
 class Equipamento extends Model
 {
     /** @use HasFactory<EquipamentoFactory> */
@@ -25,6 +23,15 @@ class Equipamento extends Model
     protected $table = 'equipamentos';
 
     protected $primaryKey = 'equipment_id';
+
+    protected $fillable = [
+        'category_id',
+        'serial_number',
+        'brand',
+        'model',
+        'state',
+        'description',
+    ];
 
     protected static function booted(): void
     {

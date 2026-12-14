@@ -49,9 +49,9 @@
                             <div class="mt-8 flex flex-wrap gap-3">
                                 @auth
                                     <x-botao-link :href="route('catalogo.index')">Ver o catálogo</x-botao-link>
-                                    @if (auth()->user()->hasRole(\App\Enums\Role::Utilizador))
+                                    @can('reservar')
                                         <x-botao-link :href="route('reservas.index')" estilo="secundario">As minhas reservas</x-botao-link>
-                                    @endif
+                                    @endcan
                                 @else
                                     <x-botao-link :href="route('register')">Criar conta</x-botao-link>
                                     <x-botao-link :href="route('login')" estilo="secundario">Já tenho conta</x-botao-link>

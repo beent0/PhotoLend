@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
@@ -10,12 +9,16 @@ use Illuminate\Support\Facades\Storage;
 /**
  * One photo of an equipment. The one with the lowest position is the cover.
  */
-#[Fillable(['path', 'position'])]
 class EquipamentoImagem extends Model
 {
     protected $table = 'equipamento_imagens';
 
     protected $primaryKey = 'image_id';
+
+    protected $fillable = [
+        'path',
+        'position',
+    ];
 
     protected static function booted(): void
     {

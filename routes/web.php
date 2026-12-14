@@ -30,7 +30,7 @@ Route::middleware('auth')->group(function () {
 
     // Only the utilizador reserves and borrows equipment. Gestor and administrador approve or
     // refuse reservations and register pickups and returns in Gestão (RF08–RF10).
-    Route::middleware('role:utilizador')->group(function () {
+    Route::middleware('can:reservar')->group(function () {
         Route::get('/reservas', [ReservaController::class, 'index'])->name('reservas.index'); // #30
         Route::get('/reservas/criar', [ReservaController::class, 'create'])->name('reservas.create'); // #29
         Route::post('/reservas', [ReservaController::class, 'store'])->name('reservas.store'); // #29
@@ -40,7 +40,7 @@ Route::middleware('auth')->group(function () {
     });
 
     // Gestor and administrador (RF08–RF12). The administrador can do everything the gestor does.
-    Route::middleware('role:gestor,administrador')->prefix('gestao')->name('gestao.')->group(function () {
+    Route::middleware('can:gerir')->prefix('gestao')->name('gestao.')->group(function () {
         Route::get('/painel', PainelController::class)->name('painel'); // #36
 
         Route::get('/reservas', [GestaoReservaController::class, 'index'])->name('reservas.index'); // #33
@@ -58,7 +58,7 @@ Route::middleware('auth')->group(function () {
     });
 
     // Administrador only (RF13–RF15).
-    Route::middleware('role:administrador')->prefix('admin')->name('admin.')->group(function () {
+    Route::middleware('can:administrar')->prefix('admin')->name('admin.')->group(function () {
         Route::resource('categorias', CategoriaController::class)->except('show'); // #37
         // The list of equipment is the catalogue: the administrador edits and deletes from there (#38)
         Route::resource('equipamentos', EquipamentoController::class)->except('index', 'show');

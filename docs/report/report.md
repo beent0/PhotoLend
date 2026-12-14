@@ -87,7 +87,7 @@ Nota sobre RN03: a Entrega 1 diz "não anterior", ou seja, permitiria `fim = in�
 | RNF01 | Aplicação em PHP e Laravel, com MySQL e Eloquent. | implementado | `.env.example` usa `DB_CONNECTION=mysql` (nota 017) |
 | RNF02 | Base de dados gerida exclusivamente por migrations, com Factories e Seeders. | implementado | `database/migrations/`, `database/factories/`, `database/seeders/` |
 | RNF03 | Interface responsiva e consistente. | TODO: confirmar | Depende da Web (Manuel) |
-| RNF04 | Controlo de acesso por roles. | implementado | Middleware `role:` (`EnsureUserHasRole`) nas rotas Web e API |
+| RNF04 | Controlo de acesso por roles. | implementado | Gates (`Gate::define` em `AppServiceProvider`) e middleware `can:` nas rotas Web e API; `Gate::authorize` / `Gate::allowIf` para o dono da reserva |
 | RNF05 | Trabalho colaborativo registado numa ferramenta de gestão e no GitHub. | TODO: confirmar | Ver secção 11 |
 | RNF06 | Tráfego cifrado sobre HTTPS. | fora de âmbito | Implantação; trabalho futuro |
 | RNF07 | Rate-limiting da API (60 pedidos/min por IP). | implementado | `AppServiceProvider` (limiters `api` e `login`), `docs/api.md` |
@@ -281,7 +281,7 @@ A interface Web usa Laravel Breeze (Blade, Tailwind CSS 3 e Alpine.js) e está t
 
 ### 8.1 Estrutura e navegação
 
-Um único layout (`layouts/app.blade.php`) com menu por papel (nota 015). O utilizador vê Painel, Catálogo, Minhas reservas e Histórico. O gestor tem também o menu Gestão, e o administrador tem ainda o menu Administração. As rotas estão protegidas pelo middleware `role` (`role:gestor,administrador` e `role:administrador`); um papel sem acesso recebe 403.
+Um único layout (`layouts/app.blade.php`) com menu por papel (nota 015). O utilizador vê Painel, Catálogo, Minhas reservas e Histórico. O gestor tem também o menu Gestão, e o administrador tem ainda o menu Administração. As rotas estão protegidas por Gates e pelo middleware `can:` (`can:gerir` e `can:administrar`); um papel sem acesso recebe 403.
 
 | Papel | Página | Rota | Requisito |
 |---|---|---|---|
@@ -378,7 +378,7 @@ A API é REST, devolve JSON e está em `routes/api.php` (prefixo `/api`). O util
 - **As regras de negócio estão nos modelos**, e não nos controladores. Por exemplo `Reserva::book()`, `Reserva::approve()`, `Emprestimo::registerReturn()` e `Equipamento::startMaintenance()`. A Web e a API chamam o mesmo código, por isso não há regras duplicadas. O controlador só trata do pedido e da resposta.
 - **A validação tem duas partes.** O Form Request verifica o formato dos campos (obrigatório, tipo, tamanho). As regras do domínio (equipamento disponível, fim depois do início, reserva ainda não levantada) estão no modelo e, se falharem, a API responde `422` com a mensagem no campo certo.
 - **Só existem as operações que fazem sentido.** Uma reserva cancela-se (fica com o estado `cancelada`) e não se apaga. Um levantamento e uma devolução são factos registados, por isso não se editam nem se apagam. Uma manutenção pode ter o motivo ou o fim corrigidos, e só se apaga se ainda não começou, para não perder o histórico do equipamento.
-- **Segurança.** Token por utilizador, middleware de papéis nas rotas (RNF04), limite de 60 pedidos por minuto por IP e de 5 tentativas de login por minuto (RNF07). O papel (`role`) não pode ser atribuído por um pedido normal; só o administrador o altera em `/users`.
+- **Segurança.** Token por utilizador, Gates e middleware `can:` nas rotas (RNF04), limite de 60 pedidos por minuto por IP e de 5 tentativas de login por minuto (RNF07). O papel (`role`) não pode ser atribuído por um pedido normal; só o administrador o altera em `/users`.
 - **Respostas.** As listas, exceto a das categorias, são paginadas (15 por página, `?per_page=` até 100) e têm filtros próprios de cada recurso. Códigos usados: 200, 201, 204, 401, 403, 404, 409, 422 e 429.
 
 ### Exemplo
@@ -414,7 +414,7 @@ Executar em MariaDB/MySQL (necessário para testar as restrições CHECK), com u
 DB_CONNECTION=mysql DB_DATABASE=photolend_test php artisan test
 ```
 
-Existem 35 ficheiros `*Test.php` em `tests/` (`tests/Feature`, `tests/Feature/Api`, `tests/Feature/Auth`, `tests/Unit`). Cobrem, entre outros, as regras RN01 a RN07 (`BusinessRulesTest.php`), disponibilidade, reservas, levantamento, devolução, manutenção, middleware de papéis, factories, seeders e todos os recursos da API (um ficheiro por recurso em `tests/Feature/Api`, ver secção 9). A CI corre no GitHub Actions (nota 006).
+Existem 35 ficheiros `*Test.php` em `tests/` (`tests/Feature`, `tests/Feature/Api`, `tests/Feature/Auth`, `tests/Unit`). Cobrem, entre outros, as regras RN01 a RN07 (`BusinessRulesTest.php`), disponibilidade, reservas, levantamento, devolução, manutenção, Gates, factories, seeders e todos os recursos da API (um ficheiro por recurso em `tests/Feature/Api`, ver secção 9). A CI corre no GitHub Actions (nota 006).
 
 > **TODO (grupo):** acrescentar o resultado da última execução (nº de testes e estado) na data da entrega.
 

@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Web;
 use App\Http\Requests\StoreReservaRequest;
 use App\Models\Equipamento;
 use App\Models\Reserva;
+use App\Models\User;
 use App\View\Estado;
 use App\View\SelecaoReserva;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -70,10 +72,10 @@ class ReservaController extends WebController
             ->with('success', 'Reserva criada. Fica pendente até um gestor a aprovar.');
     }
 
-    public function destroy(Request $request, Reserva $reserva): RedirectResponse
+    public function destroy(Reserva $reserva): RedirectResponse
     {
         // Só o dono cancela nesta página
-        abort_unless((int) $reserva->user_id === (int) $request->user()->user_id, 403);
+        Gate::allowIf(fn (User $user) => (int) $reserva->user_id === (int) $user->user_id);
 
         return $this->executar(fn () => $reserva->cancel(), 'Reserva cancelada.');
     }
