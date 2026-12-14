@@ -5,7 +5,7 @@ tags: [todo]
 # PhotoLend — TODO (start to finish)
 
 Sources: teacher's assignment `Projeto_PW_2026_2027.pdf`, group report `PhotoLend _ JB MS YM.pdf` (RF = functional requirement, RN = business rule, RNF = non-functional requirement).
-Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], [[003 - Fix date columns]], [[004 - API base (Sanctum auth)]], [[005 - Role middleware]], [[006 - CI with GitHub Actions]], [[007 - Auth edge case tests]], [[008 - Categorias API]], [[009 - Users API]], [[010 - Eloquent models]], [[011 - Web auth with Breeze]], [[012 - Eloquent relations]], [[013 - Factories]], [[014 - Seed sample data]], [[015 - Layout and navigation by role]], [[016 - User role guard and defaults]], [[017 - MySQL as default database]], [[018 - Overdue loans scope]], [[019 - Dashboard queries]], [[020 - Availability check]], [[021 - Create reservation]], [[022 - Approve and refuse reservation]], [[023 - Cancel reservation]], [[024 - Pickup creates loan]], [[025 - Register return]], [[026 - Maintenance makes equipment unavailable]], [[027 - Business rules tests]], [[028 - Reject empty and past periods]], [[029 - Report skeleton]], [[030 - Simpler categorias API]], [[031 - Simpler users API]], [[032 - Simpler auth API]], [[033 - Equipamentos API]], [[034 - Reservas API]], [[035 - Emprestimos API]], [[036 - Devolucoes API]], [[037 - Manutencoes API]], [[038 - Report API section]], [[039 - Report API sync]], [[040 - Web pages for every role]], [[041 - Authorization with Gates]], [[042 - Defense end to end resources]], [[043 - Report API decisions]]
+Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], [[003 - Fix date columns]], [[004 - API base (Sanctum auth)]], [[005 - Role middleware]], [[006 - CI with GitHub Actions]], [[007 - Auth edge case tests]], [[008 - Categorias API]], [[009 - Users API]], [[010 - Eloquent models]], [[011 - Web auth with Breeze]], [[012 - Eloquent relations]], [[013 - Factories]], [[014 - Seed sample data]], [[015 - Layout and navigation by role]], [[016 - User role guard and defaults]], [[017 - MySQL as default database]], [[018 - Overdue loans scope]], [[019 - Dashboard queries]], [[020 - Availability check]], [[021 - Create reservation]], [[022 - Approve and refuse reservation]], [[023 - Cancel reservation]], [[024 - Pickup creates loan]], [[025 - Register return]], [[026 - Maintenance makes equipment unavailable]], [[027 - Business rules tests]], [[028 - Reject empty and past periods]], [[029 - Report skeleton]], [[030 - Simpler categorias API]], [[031 - Simpler users API]], [[032 - Simpler auth API]], [[033 - Equipamentos API]], [[034 - Reservas API]], [[035 - Emprestimos API]], [[036 - Devolucoes API]], [[037 - Manutencoes API]], [[038 - Report API section]], [[039 - Report API sync]], [[040 - Web pages for every role]], [[041 - Authorization with Gates]], [[042 - Defense end to end resources]], [[043 - Report API decisions]], [[044 - Report TODOs]]
 
 ## Deadlines (2026; assignment PDF says 2025 by mistake)
 - P1 — Data layer (migrations, models, relations): 30-10-2026 ✅ delivered
@@ -126,16 +126,16 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 - [x] Postman collection or feature tests for each endpoint (feature tests in `tests/Feature/Api`)
 
 ## Delivery PDF (11-12) — all
-- [ ] Problem analysis, requirements, domain model, database model — update from P1 report — João
-- [ ] Update domain model diagram: `due_date` removed, dates are `dateTime` — João
-- [ ] Main implementation decisions (date model, overlap rule, roles, business rules in models) — João
+- [x] Problem analysis, requirements, domain model, database model — update from P1 report — João ([[044 - Report TODOs]])
+- [x] Update domain model diagram: `due_date` removed, dates are `dateTime` — João ([[044 - Report TODOs]])
+- [x] Main implementation decisions (date model, overlap rule, roles, business rules in models) — João ([[044 - Report TODOs]])
 - [ ] Web interface section with screenshots — Manuel
 - [x] API section + link to docs — Yuri ([[038 - Report API section]])
 - [x] API parts of sections 3, 7 and 10 match the code; `docs/api.md` as Annex A — Yuri ([[039 - Report API sync]])
 - [x] Every API decision listed in section 9 — Yuri ([[043 - Report API decisions]])
-- [ ] **Contribution of each member** (mandatory) — all
-- [ ] Fix report numbering: RNF14 missing, RF16 not defined (define RF16 = REST API CRUD)
-- [ ] Mark out-of-scope RNFs (see below)
+- [x] **Contribution of each member** (mandatory) — all ([[044 - Report TODOs]])
+- [x] Fix report numbering: RNF14 missing, RF16 not defined (define RF16 = REST API CRUD) ([[044 - Report TODOs]])
+- [x] Mark out-of-scope RNFs (see below) ([[044 - Report TODOs]])
 
 ## Defense (18-12) — individual
 - [x] Each person can demo and explain their own layer ([[042 - Defense end to end resources]])
