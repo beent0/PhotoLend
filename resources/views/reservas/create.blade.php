@@ -38,6 +38,7 @@
                         @foreach ($escolhidos as $equipamento)
                             <li class="flex items-center justify-between gap-4 py-3">
                                 <input type="hidden" name="equipamentos[]" value="{{ $equipamento->equipment_id }}">
+                                <x-capa-equipamento :equipamento="$equipamento" class="h-12 w-16 shrink-0 rounded" />
                                 <div class="min-w-0 flex-1 text-sm">
                                     <p class="font-medium text-gray-900">{{ $equipamento->brand }} {{ $equipamento->model }}</p>
                                     <p class="text-gray-500">{{ $equipamento->categoria->category_name }} · N.º {{ $equipamento->serial_number }} · {{ \App\View\Estado::label('equipamento', $equipamento->state) }} agora</p>

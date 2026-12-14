@@ -18,6 +18,35 @@
     <x-pagina>
         <div class="grid gap-6 lg:grid-cols-3">
             <div class="lg:col-span-1 space-y-6">
+            {{-- Photos: the cover first; the small ones switch the big one (without JavaScript only the cover shows) --}}
+            @if ($equipamento->imagens->isEmpty())
+                <x-capa-equipamento :equipamento="$equipamento" class="aspect-[4/3] rounded-lg shadow-sm" />
+            @else
+                <div x-data="{ atual: 0 }" class="space-y-3">
+                    <div class="overflow-hidden rounded-lg bg-gray-100 shadow-sm">
+                        @foreach ($equipamento->imagens as $imagem)
+                            <img src="{{ $imagem->url() }}" alt="{{ $equipamento->brand }} {{ $equipamento->model }}, imagem {{ $loop->iteration }} de {{ $loop->count }}"
+                                @unless ($loop->first) x-cloak @endunless x-show="atual === {{ $loop->index }}"
+                                class="aspect-[4/3] w-full object-contain">
+                        @endforeach
+                    </div>
+                    @if ($equipamento->imagens->count() > 1)
+                        <ul class="grid grid-cols-5 gap-2" aria-label="Escolher imagem">
+                            @foreach ($equipamento->imagens as $imagem)
+                                <li>
+                                    <button type="button" x-on:click="atual = {{ $loop->index }}" :aria-current="atual === {{ $loop->index }}"
+                                        :class="atual === {{ $loop->index }} ? 'ring-2 ring-indigo-500' : 'opacity-70 hover:opacity-100'"
+                                        class="block w-full overflow-hidden rounded bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                                        <img src="{{ $imagem->url() }}" alt="" class="aspect-square w-full object-cover">
+                                        <span class="sr-only">Ver imagem {{ $loop->iteration }}</span>
+                                    </button>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
+            @endif
+
             <x-cartao titulo="Detalhes">
                 <dl class="space-y-3 text-sm">
                     <div>

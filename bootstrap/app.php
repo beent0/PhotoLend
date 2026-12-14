@@ -4,6 +4,7 @@ use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -21,6 +22,13 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // A form bigger than post_max_size (e.g. many photos at once): back to the form with a message
+        $exceptions->render(function (PostTooLargeException $e, Request $request) {
+            if (! $request->is('api/*') && ! $request->expectsJson()) {
+                return back()->with('error', 'As imagens enviadas de uma vez são demasiado grandes. Envie menos de cada vez (até 8 MB no total).');
+            }
+        });
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

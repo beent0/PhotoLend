@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 #[Fillable(['category_id', 'serial_number', 'brand', 'model', 'state', 'description'])]
@@ -24,6 +25,12 @@ class Equipamento extends Model
     protected $table = 'equipamentos';
 
     protected $primaryKey = 'equipment_id';
+
+    protected static function booted(): void
+    {
+        // The database removes the image rows (cascade); the files are removed here
+        static::deleted(fn (Equipamento $equipamento) => Storage::disk('public')->deleteDirectory('equipamentos/'.$equipamento->equipment_id));
+    }
 
     /**
      * RF12: number of equipment per state, e.g. ['disponivel' => 8, 'emprestado' => 2].
@@ -130,6 +137,21 @@ class Equipamento extends Model
     public function canBeDeleted(): bool
     {
         return ! $this->reservas()->exists() && ! $this->manutencoes()->exists();
+    }
+
+    /**
+     * Photos in display order; the first is the cover.
+     *
+     * @return HasMany<EquipamentoImagem, $this>
+     */
+    public function imagens(): HasMany
+    {
+        return $this->hasMany(EquipamentoImagem::class, 'equipment_id', 'equipment_id')->orderBy('position')->orderBy('image_id');
+    }
+
+    public function capa(): ?EquipamentoImagem
+    {
+        return $this->imagens->first();
     }
 
     /**

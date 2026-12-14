@@ -120,6 +120,37 @@
                 <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($equipamentos as $equipamento)
                         <li class="flex flex-col rounded-lg bg-white p-5 shadow-sm">
+                            {{-- Photos: the cover, and with more than one, arrows to go through them (without JavaScript only the cover) --}}
+                            @php($fotos = $equipamento->imagens)
+                            <div class="relative -mx-5 -mt-5 mb-4" x-data="{ atual: 0, total: {{ $fotos->count() }} }">
+                                <a href="{{ route('catalogo.show', $selecao->manter(['equipamento' => $equipamento, 'inicio' => request('inicio'), 'fim' => request('fim')])) }}" tabindex="-1" aria-hidden="true" class="block">
+                                    @if ($fotos->count() > 1)
+                                        <div class="aspect-[4/3] overflow-hidden rounded-t-lg bg-gray-100">
+                                            @foreach ($fotos as $foto)
+                                                <img src="{{ $foto->url() }}" alt="" loading="lazy" class="h-full w-full object-cover"
+                                                    @unless ($loop->first) x-cloak @endunless x-show="atual === {{ $loop->index }}">
+                                            @endforeach
+                                        </div>
+                                    @else
+                                        <x-capa-equipamento :equipamento="$equipamento" class="aspect-[4/3] rounded-t-lg" />
+                                    @endif
+                                </a>
+                                @if ($fotos->count() > 1)
+                                    <div x-cloak class="absolute inset-x-0 bottom-3 flex items-center justify-center gap-2">
+                                        <button type="button" x-on:click="atual = (atual - 1 + total) % total"
+                                            class="rounded-full bg-white/90 p-1.5 text-gray-700 shadow hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.78 5.22a.75.75 0 0 1 0 1.06L8.06 10l3.72 3.72a.75.75 0 1 1-1.06 1.06l-4.25-4.25a.75.75 0 0 1 0-1.06l4.25-4.25a.75.75 0 0 1 1.06 0Z" clip-rule="evenodd" /></svg>
+                                            <span class="sr-only">Imagem anterior de {{ $equipamento->brand }} {{ $equipamento->model }}</span>
+                                        </button>
+                                        <span class="rounded-full bg-black/50 px-2 py-0.5 text-xs font-medium text-white tabular-nums" x-text="(atual + 1) + ' / ' + total" aria-live="polite"></span>
+                                        <button type="button" x-on:click="atual = (atual + 1) % total"
+                                            class="rounded-full bg-white/90 p-1.5 text-gray-700 shadow hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" /></svg>
+                                            <span class="sr-only">Imagem seguinte de {{ $equipamento->brand }} {{ $equipamento->model }}</span>
+                                        </button>
+                                    </div>
+                                @endif
+                            </div>
                             <div class="flex items-start justify-between gap-3">
                                 <div>
                                     <p class="text-xs font-medium uppercase tracking-wide text-indigo-600">{{ $equipamento->categoria->category_name }}</p>

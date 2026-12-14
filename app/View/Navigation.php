@@ -61,7 +61,6 @@ class Navigation
                 'label' => 'Administração',
                 'items' => [
                     self::item('Categorias', 'admin.categorias.index', 'admin.categorias.*'),
-                    self::item('Equipamentos', 'admin.equipamentos.index', 'admin.equipamentos.*'),
                     self::item('Utilizadores', 'admin.utilizadores.index', 'admin.utilizadores.*'),
                 ],
             ];
