@@ -358,7 +358,7 @@ Executar em MariaDB/MySQL (necessário para testar as restrições CHECK), com u
 DB_CONNECTION=mysql DB_DATABASE=photolend_test php artisan test
 ```
 
-Existem 30 ficheiros `*Test.php` em `tests/` (`tests/Feature`, `tests/Feature/Api`, `tests/Feature/Auth`, `tests/Unit`). Cobrem, entre outros, as regras RN01 a RN07 (`BusinessRulesTest.php`), disponibilidade, reservas, levantamento, devolução, manutenção, middleware de papéis, factories, seeders e a API de autenticação, categorias e users. A CI corre no GitHub Actions (nota 006).
+Existem 35 ficheiros `*Test.php` em `tests/` (`tests/Feature`, `tests/Feature/Api`, `tests/Feature/Auth`, `tests/Unit`). Cobrem, entre outros, as regras RN01 a RN07 (`BusinessRulesTest.php`), disponibilidade, reservas, levantamento, devolução, manutenção, middleware de papéis, factories, seeders e todos os recursos da API (um ficheiro por recurso em `tests/Feature/Api`, ver secção 9). A CI corre no GitHub Actions (nota 006).
 
 > **TODO (grupo):** acrescentar o resultado da última execução (nº de testes e estado) na data da entrega.
 
