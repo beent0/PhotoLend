@@ -6,10 +6,12 @@ use App\Enums\Role;
 use App\Models\Categoria;
 use App\Models\Devolucao;
 use App\Models\Emprestimo;
+use App\Models\Equipamento;
 use App\Models\Reserva;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SeederTest extends TestCase
@@ -19,6 +21,7 @@ class SeederTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Storage::fake('public'); // the seeder copies the photos to the public disk
         $this->seed();
     }
 
@@ -31,6 +34,16 @@ class SeederTest extends TestCase
 
         foreach (Categoria::withCount('equipamentos')->get() as $categoria) {
             $this->assertSame(3, $categoria->equipamentos_count);
+        }
+    }
+
+    public function test_every_equipment_has_a_cover_photo(): void
+    {
+        foreach (Equipamento::with('imagens')->get() as $equipamento) {
+            $capa = $equipamento->capa();
+
+            $this->assertNotNull($capa);
+            Storage::disk('public')->assertExists($capa->path);
         }
     }
 
