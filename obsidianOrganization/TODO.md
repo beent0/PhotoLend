@@ -5,7 +5,7 @@ tags: [todo]
 # PhotoLend — TODO (start to finish)
 
 Sources: teacher's assignment `Projeto_PW_2026_2027.pdf`, group report `PhotoLend _ JB MS YM.pdf` (RF = functional requirement, RN = business rule, RNF = non-functional requirement).
-Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], [[003 - Fix date columns]], [[004 - API base (Sanctum auth)]], [[005 - Role middleware]], [[006 - CI with GitHub Actions]], [[007 - Auth edge case tests]], [[008 - Categorias API]], [[009 - Users API]], [[010 - Eloquent models]], [[011 - Web auth with Breeze]], [[012 - Eloquent relations]], [[013 - Factories]], [[014 - Seed sample data]], [[015 - Layout and navigation by role]], [[016 - User role guard and defaults]], [[017 - MySQL as default database]], [[018 - Overdue loans scope]], [[019 - Dashboard queries]], [[020 - Availability check]], [[021 - Create reservation]], [[022 - Approve and refuse reservation]], [[023 - Cancel reservation]], [[024 - Pickup creates loan]], [[025 - Register return]], [[026 - Maintenance makes equipment unavailable]], [[027 - Business rules tests]], [[028 - Reject empty and past periods]], [[029 - Report skeleton]], [[030 - Simpler categorias API]], [[031 - Simpler users API]], [[032 - Simpler auth API]], [[033 - Equipamentos API]], [[034 - Reservas API]], [[035 - Emprestimos API]], [[036 - Devolucoes API]], [[037 - Manutencoes API]], [[038 - Report API section]]
+Change log: [[001 - Project Creation]], [[002 - Migrations from domain model]], [[003 - Fix date columns]], [[004 - API base (Sanctum auth)]], [[005 - Role middleware]], [[006 - CI with GitHub Actions]], [[007 - Auth edge case tests]], [[008 - Categorias API]], [[009 - Users API]], [[010 - Eloquent models]], [[011 - Web auth with Breeze]], [[012 - Eloquent relations]], [[013 - Factories]], [[014 - Seed sample data]], [[015 - Layout and navigation by role]], [[016 - User role guard and defaults]], [[017 - MySQL as default database]], [[018 - Overdue loans scope]], [[019 - Dashboard queries]], [[020 - Availability check]], [[021 - Create reservation]], [[022 - Approve and refuse reservation]], [[023 - Cancel reservation]], [[024 - Pickup creates loan]], [[025 - Register return]], [[026 - Maintenance makes equipment unavailable]], [[027 - Business rules tests]], [[028 - Reject empty and past periods]], [[029 - Report skeleton]], [[030 - Simpler categorias API]], [[031 - Simpler users API]], [[032 - Simpler auth API]], [[033 - Equipamentos API]], [[034 - Reservas API]], [[035 - Emprestimos API]], [[036 - Devolucoes API]], [[037 - Manutencoes API]], [[038 - Report API section]], [[039 - Report API sync]], [[040 - Web pages for every role]]
 
 ## Deadlines (2026; assignment PDF says 2025 by mistake)
 - P1 — Data layer (migrations, models, relations): 30-10-2026 ✅ delivered
@@ -91,22 +91,22 @@ Business rules live in models/services (João), so Web (Manuel) and API (Yuri) c
 ## Manuel — Web interface
 - [x] Install Laravel Breeze (Blade + Tailwind): register, login, logout (RF01) ([[011 - Web auth with Breeze]])
 - [x] Shared layout + navigation that changes by role ([[015 - Layout and navigation by role]])
-- [ ] Replace default `welcome.blade.php`
-- [ ] Catalogue: list, search by name/brand/category, show state (RF02, RF03)
-- [ ] Availability check for a date range (RF03)
-- [ ] Create reservation: choose equipment + dates (RF04)
-- [ ] My reservations + cancel (RF05)
-- [ ] My loans and returns history (RF06)
-- [ ] User dashboard: active reservations, upcoming returns, history (RF07)
-- [ ] Gestor: all reservations, approve / refuse (RF08)
-- [ ] Gestor: register pickup (RF09) and return with final state (RF10)
-- [ ] Gestor: maintenance CRUD (RF11)
-- [ ] Gestor dashboard: equipment by state, ongoing loans, overdue, reservations per user (RF12)
-- [ ] Admin: categories CRUD (RF13)
-- [ ] Admin: equipment CRUD (RF14)
-- [ ] Admin: users list + change role (RF15)
-- [ ] Form validation messages shown in the UI
-- [ ] Responsive check on mobile (RNF03)
+- [x] Replace default `welcome.blade.php` ([[040 - Web pages for every role]])
+- [x] Catalogue: list, search by name/brand/category, show state (RF02, RF03) ([[040 - Web pages for every role]])
+- [x] Availability check for a date range (RF03) ([[040 - Web pages for every role]])
+- [x] Create reservation: choose equipment + dates (RF04) ([[040 - Web pages for every role]])
+- [x] My reservations + cancel (RF05) ([[040 - Web pages for every role]])
+- [x] My loans and returns history (RF06) ([[040 - Web pages for every role]])
+- [x] User dashboard: active reservations, upcoming returns, history (RF07) ([[040 - Web pages for every role]])
+- [x] Gestor: all reservations, approve / refuse (RF08) ([[040 - Web pages for every role]])
+- [x] Gestor: register pickup (RF09) and return with final state (RF10) ([[040 - Web pages for every role]])
+- [x] Gestor: maintenance CRUD (RF11) ([[040 - Web pages for every role]])
+- [x] Gestor dashboard: equipment by state, ongoing loans, overdue, reservations per user (RF12) ([[040 - Web pages for every role]])
+- [x] Admin: categories CRUD (RF13) ([[040 - Web pages for every role]])
+- [x] Admin: equipment CRUD (RF14) ([[040 - Web pages for every role]])
+- [x] Admin: users list + change role (RF15) ([[040 - Web pages for every role]])
+- [x] Form validation messages shown in the UI ([[040 - Web pages for every role]])
+- [x] Responsive check on mobile (RNF03) ([[040 - Web pages for every role]])
 
 ## Yuri — API
 - [x] `php artisan install:api` (Sanctum + `routes/api.php`) ([[004 - API base (Sanctum auth)]])
