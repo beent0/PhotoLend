@@ -128,7 +128,7 @@ Nota sobre RN03: a Entrega 1 diz "não anterior", ou seja, permitiria `fim = in�
 | RNF13 | Documentação da API. | implementado | `docs/api.md` cobre todos os endpoints (Anexo A) |
 | RNF14 | Suporte de 50 utilizadores em simultâneo (RNF15 na Entrega 1). | fora de âmbito | Não medido; trabalho futuro |
 
-"Fora de âmbito" segue a lista "Out of scope for P2" em `obsidianOrganization/TODO.md`. Na Entrega 1 a numeração salta do RNF13 para o RNF15 (não existe RNF14). Aqui o antigo RNF15 passou a RNF14, para a numeração ser contínua; o conteúdo não mudou.
+"Fora de âmbito" segue a lista "Out of scope for P2" no plano do grupo em `obsidianOrganization/`. Na Entrega 1 a numeração salta do RNF13 para o RNF15 (não existe RNF14). Aqui o antigo RNF15 passou a RNF14, para a numeração ser contínua; o conteúdo não mudou.
 
 Os requisitos RNF06, RNF09, RNF10, RNF11 e RNF14 (e o RNF12 na sua totalidade) ficam fora de âmbito. Dizem respeito à implantação e à operação (HTTPS, tempo de resposta, cópias de segurança, disponibilidade, utilizadores em simultâneo) ou a uma auditoria formal de acessibilidade. O enunciado (secções 2 e 4) não os pede, e não se podem demonstrar num projeto local em XAMPP. Ficam como trabalho futuro.
 
@@ -321,7 +321,7 @@ Períodos: meio-abertos `[início, fim)`. Dois períodos sobrepõem-se quando `a
 
 ### 7.4 Regras de negócio nos modelos
 
-- As regras estão nos modelos Eloquent (`Reserva`, `Equipamento`, `Emprestimo`, `Manutencao`) e são chamadas tanto pela Web como pela API, para não duplicar código (`obsidianOrganization/TODO.md`; notas 019, 021).
+- As regras estão nos modelos Eloquent (`Reserva`, `Equipamento`, `Emprestimo`, `Manutencao`) e são chamadas tanto pela Web como pela API, para não duplicar código (o plano do grupo em `obsidianOrganization/`; notas 019, 021).
 - Validação por guard clauses, com mensagens em português, que lançam `ValidationException`; a Web volta atrás com o erro e a API responde 422 (notas 021 a 026).
 - Consultas de dashboard nos modelos (`scopeActive()`, `scopeOngoing()`, `scopeOverdue()`, `countByState()`), não numa camada de serviços (nota 019).
 - Os modelos usam a propriedade `$fillable` e o método `casts()`, como o projeto de referência da unidade curricular (nota 041).
@@ -350,7 +350,7 @@ Períodos: meio-abertos `[início, fim)`. Dois períodos sobrepõem-se quando `a
 - Rotas da API explícitas, uma linha por endpoint e sem `apiResource`, para se ver em `routes/api.php` que operações existem e que papel acede a cada uma (notas 030 a 037).
 - Base de dados MySQL/MariaDB (XAMPP) por omissão (nota 017); testes e CI em SQLite em memória; as restrições CHECK só existem em MySQL/MariaDB (notas 017, 027, 028). A migration de alteração das CHECK usa `DROP CONSTRAINT` por compatibilidade com MariaDB 10.4 (nota 028).
 - Dados de demonstração relativos a `now()` e contas `testuser`, `gestor`, `admin` (palavra-passe `password`) com `php artisan migrate:fresh --seed` (nota 014).
-- Divisão do trabalho por camada (base de dados e negócio; Web; API) (`obsidianOrganization/TODO.md`), e cada membro é dono de um recurso de ponta a ponta para a defesa (nota 042; secção 11).
+- Divisão do trabalho por camada (base de dados e negócio; Web; API) (o plano do grupo em `obsidianOrganization/`), e cada membro é dono de um recurso de ponta a ponta para a defesa (nota 042; secção 11).
 
 ## 8. Interface Web
 
@@ -540,7 +540,7 @@ Existem 39 ficheiros `*Test.php` em `tests/` (`tests/Feature`, `tests/Feature/Ap
 
 ## 11. Contribuição de cada elemento
 
-Divisão por camada (tabela "Who does what" em `obsidianOrganization/TODO.md`):
+Divisão por camada (tabela "Who does what" no plano do grupo em `obsidianOrganization/`):
 
 | Elemento | Camada | Responsabilidade planeada | Contribuição concreta |
 |---|---|---|---|
