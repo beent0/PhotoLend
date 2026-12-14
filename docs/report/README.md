@@ -17,7 +17,7 @@ Option 2, pandoc (joins the files in this order, so `api.md` lands under "Anexo 
 
 ```
 cd docs/report
-pandoc report.md ../api.md --toc -o report.pdf
+pandoc report.md ../api.md -o report.pdf
 ```
 
 Mermaid does not render in pandoc, so the report uses the PNGs in `diagrams/`. After changing a `.md` diagram, render it again (mmdc writes `<name>-1.png` for Markdown input; rename it):
