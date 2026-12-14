@@ -8,7 +8,7 @@ use App\Models\User;
  * The web menu, filtered by role (#25, RNF04). One list feeds both the desktop
  * bar and the mobile menu in layouts/navigation.blade.php.
  *
- * It must match the role middleware in routes/web.php: NavigationTest opens
+ * It must match the Gates (can: middleware) in routes/web.php: NavigationTest opens
  * every link as each role and expects 200, so a link the user cannot open fails.
  */
 class Navigation

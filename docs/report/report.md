@@ -378,7 +378,7 @@ A API é REST, devolve JSON e está em `routes/api.php` (prefixo `/api`). O util
 - **As regras de negócio estão nos modelos**, e não nos controladores. Por exemplo `Reserva::book()`, `Reserva::approve()`, `Emprestimo::registerReturn()` e `Equipamento::startMaintenance()`. A Web e a API chamam o mesmo código, por isso não há regras duplicadas. O controlador só trata do pedido e da resposta.
 - **A validação tem duas partes.** O Form Request verifica o formato dos campos (obrigatório, tipo, tamanho). As regras do domínio (equipamento disponível, fim depois do início, reserva ainda não levantada) estão no modelo e, se falharem, a API responde `422` com a mensagem no campo certo.
 - **Só existem as operações que fazem sentido.** Uma reserva cancela-se (fica com o estado `cancelada`) e não se apaga. Um levantamento e uma devolução são factos registados, por isso não se editam nem se apagam. Uma manutenção pode ter o motivo ou o fim corrigidos, e só se apaga se ainda não começou, para não perder o histórico do equipamento.
-- **Segurança.** Token por utilizador, middleware de papéis nas rotas (RNF04), limite de 60 pedidos por minuto por IP e de 5 tentativas de login por minuto (RNF07). O papel (`role`) não pode ser atribuído por um pedido normal; só o administrador o altera em `/users`.
+- **Segurança.** Token por utilizador, Gates e middleware `can:` nas rotas (RNF04), limite de 60 pedidos por minuto por IP e de 5 tentativas de login por minuto (RNF07). O papel (`role`) não pode ser atribuído por um pedido normal; só o administrador o altera em `/users`.
 - **Respostas.** As listas, exceto a das categorias, são paginadas (15 por página, `?per_page=` até 100) e têm filtros próprios de cada recurso. Códigos usados: 200, 201, 204, 401, 403, 404, 409, 422 e 429.
 
 ### Exemplo
@@ -414,7 +414,7 @@ Executar em MariaDB/MySQL (necessário para testar as restrições CHECK), com u
 DB_CONNECTION=mysql DB_DATABASE=photolend_test php artisan test
 ```
 
-Existem 35 ficheiros `*Test.php` em `tests/` (`tests/Feature`, `tests/Feature/Api`, `tests/Feature/Auth`, `tests/Unit`). Cobrem, entre outros, as regras RN01 a RN07 (`BusinessRulesTest.php`), disponibilidade, reservas, levantamento, devolução, manutenção, middleware de papéis, factories, seeders e todos os recursos da API (um ficheiro por recurso em `tests/Feature/Api`, ver secção 9). A CI corre no GitHub Actions (nota 006).
+Existem 35 ficheiros `*Test.php` em `tests/` (`tests/Feature`, `tests/Feature/Api`, `tests/Feature/Auth`, `tests/Unit`). Cobrem, entre outros, as regras RN01 a RN07 (`BusinessRulesTest.php`), disponibilidade, reservas, levantamento, devolução, manutenção, Gates, factories, seeders e todos os recursos da API (um ficheiro por recurso em `tests/Feature/Api`, ver secção 9). A CI corre no GitHub Actions (nota 006).
 
 > **TODO (grupo):** acrescentar o resultado da última execução (nº de testes e estado) na data da entrega.
 
