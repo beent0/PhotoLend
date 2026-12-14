@@ -30,8 +30,6 @@ Autores: Manuel Santos, Yuri Moreira, João Bento
 10. Testes
 11. Contribuição de cada elemento
 
-Anexo A — Documentação da API
-
 ---
 
 ## 1. Âmbito e contexto
@@ -125,7 +123,7 @@ Nota sobre RN03: a Entrega 1 diz "não anterior", ou seja, permitiria `fim = in�
 | RNF10 | Backups diários automatizados. | fora de âmbito | Trabalho futuro |
 | RNF11 | Disponibilidade de 99,9%. | fora de âmbito | Trabalho futuro |
 | RNF12 | Acessibilidade WCAG 2.1 AA. | fora de âmbito (parcial) | Não houve auditoria WCAG 2.1 AA. A Web tem rótulos nos campos, `role="alert"` nos avisos de erro e `role="status"` nas mensagens de sucesso, `aria-label` e `aria-current` no menu, `aria-hidden` nos ícones e texto `sr-only` para leitores de ecrã. O diálogo de confirmação (`role="alertdialog"`, `aria-modal`) começa com o foco em "Voltar", fecha com Escape, mantém o Tab lá dentro e devolve o foco ao botão (nota 040) |
-| RNF13 | Documentação da API. | implementado | `docs/api.md` cobre todos os endpoints (Anexo A) |
+| RNF13 | Documentação da API. | implementado | `docs/api.md` cobre todos os endpoints (no repositório) |
 | RNF14 | Suporte de 50 utilizadores em simultâneo (RNF15 na Entrega 1). | fora de âmbito | Não medido; trabalho futuro |
 
 "Fora de âmbito" segue a lista "Out of scope for P2" no plano do grupo em `obsidianOrganization/`. Na Entrega 1 a numeração salta do RNF13 para o RNF15 (não existe RNF14). Aqui o antigo RNF15 passou a RNF14, para a numeração ser contínua; o conteúdo não mudou.
@@ -454,7 +452,7 @@ Um único layout (`layouts/app.blade.php`) com menu por papel (nota 015). O util
 
 ## 9. API RESTful
 
-A documentação completa, endpoint a endpoint, com campos, exemplos e erros, está no Anexo A (`docs/api.md` no repositório).
+A documentação completa, endpoint a endpoint, com campos, exemplos e erros, está em `docs/api.md`, no repositório.
 
 A API é REST, devolve JSON e está em `routes/api.php` (prefixo `/api`). O utilizador faz `POST /api/login`, recebe um token (Laravel Sanctum) e envia-o em todos os outros pedidos no cabeçalho `Authorization: Bearer <token>`. O acesso depende do papel (RNF04): `utilizador`, `gestor` e `administrador`.
 
@@ -517,7 +515,7 @@ A API é REST, devolve JSON e está em `routes/api.php` (prefixo `/api`). O util
 - **Palavras-passe guardadas com hash** (cast `hashed`, RNF08) e nunca devolvidas.
 
 #### Documentação e testes
-- **`docs/api.md` documenta cada endpoint** e entra no PDF como Anexo A, por isso há uma só cópia.
+- **`docs/api.md` documenta cada endpoint**, em inglês, no repositório; o relatório resume a API nesta secção e remete para esse ficheiro.
 - **Testes de feature por recurso** em `tests/Feature/Api`, com pedidos HTTP reais e um utilizador de cada papel (ver "Testes" abaixo), e CI no GitHub Actions em cada pull request.
 
 ### Exemplo
@@ -576,7 +574,3 @@ O trabalho foi dividido por camada, como indica a tabela acima. Como o enunciado
 | Yuri Moreira | Categoria | `categorias`, `Categoria`, factory e seeder | `Web/Admin/CategoriaController` e `resources/views/admin/categorias/` | `Api/CategoriaController`, `CategoriaResource`, rotas `/api/categorias` |
 
 O trabalho foi registado no repositório https://github.com/beent0/PhotoLend (issues, pull requests, quadros GitHub Projects e GitHub Actions) e em notas de alterações; ver o RNF05 na secção 3.4. Os números de issue e de pull request da tabela acima são os do repositório.
-
-## Anexo A — Documentação da API
-
-Este anexo reproduz o ficheiro `docs/api.md` do repositório, que documenta cada endpoint da API (RNF13). Está escrito em inglês, como é habitual na documentação técnica de APIs; as mensagens de erro devolvidas pela API estão em português.
