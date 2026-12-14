@@ -45,22 +45,22 @@ Três papéis, guardados no campo `role` da tabela `users` (enum `App\Enums\Role
 | Id | Requisito | Estado | Onde no código |
 |---|---|---|---|
 | RF01 | Registar-se, iniciar e terminar sessão. | implementado | Web: Breeze (`routes/auth.php`); API: `POST /api/login`, `POST /api/logout` |
-| RF02 | Consultar o catálogo de equipamentos e pesquisar por nome, marca ou categoria. | não encontrado | `/catalogo` é uma página "em construção" (`routes/web.php`) |
-| RF03 | Ver o estado de cada equipamento e verificar a disponibilidade para um intervalo de datas. | parcial | `Equipamento::isAvailable()`; sem página nem API |
-| RF04 | Criar uma reserva escolhendo um ou mais equipamentos e o período. | parcial | `Reserva::book()`; sem página nem API |
-| RF05 | Consultar as suas reservas e o respetivo estado, e cancelar reservas ainda não levantadas. | parcial | `Reserva::cancel()`; `/reservas` em construção |
+| RF02 | Consultar o catálogo de equipamentos e pesquisar por nome, marca ou categoria. | parcial | API: `GET /api/equipamentos` (`?search=`, `?category_id=`); Web `/catalogo` é uma página "em construção" (`routes/web.php`) |
+| RF03 | Ver o estado de cada equipamento e verificar a disponibilidade para um intervalo de datas. | parcial | `Equipamento::isAvailable()`; API: `GET /api/equipamentos?inicio=&fim=` e `?state=`; sem página |
+| RF04 | Criar uma reserva escolhendo um ou mais equipamentos e o período. | parcial | `Reserva::book()`; API: `POST /api/reservas`; sem página |
+| RF05 | Consultar as suas reservas e o respetivo estado, e cancelar reservas ainda não levantadas. | parcial | `Reserva::cancel()`; API: `GET /api/reservas`, `DELETE /api/reservas/{id}` (cancela); `/reservas` em construção |
 | RF06 | Consultar o histórico dos seus empréstimos e devoluções. | não encontrado | `/historico` em construção; nenhuma consulta no código |
 | RF07 | Ver o seu dashboard, com reservas ativas, próximas devoluções e histórico. | parcial | `Reserva::scopeActive()`; `dashboard` é a vista por omissão do Breeze. TODO: confirmar |
-| RF08 | Ver todas as reservas e aprová-las ou recusá-las. | parcial | `Reserva::approve()`, `refuse()`; `/gestao/reservas` em construção |
-| RF09 | Registar o levantamento de uma reserva aprovada (cria o empréstimo). | parcial | `Reserva::pickUp()`; `/gestao/emprestimos` em construção |
-| RF10 | Registar a devolução, indicando data e estado final do material. | parcial | `Emprestimo::registerReturn()`; sem página nem API |
-| RF11 | Registar períodos de manutenção, o que torna o equipamento indisponível nesse intervalo. | parcial | `Equipamento::startMaintenance()`, `Manutencao::finish()`; `/gestao/manutencoes` em construção |
-| RF12 | Ver o dashboard de gestão: equipamentos por estado, empréstimos em curso e atrasos. | parcial | `Equipamento::countByState()`, `Emprestimo::scopeOngoing()`, `scopeOverdue()`; `/gestao/painel` em construção |
+| RF08 | Ver todas as reservas e aprová-las ou recusá-las. | parcial | `Reserva::approve()`, `refuse()`; API: `POST /api/reservas/{id}/aprovar` e `/recusar`; `/gestao/reservas` em construção |
+| RF09 | Registar o levantamento de uma reserva aprovada (cria o empréstimo). | parcial | `Reserva::pickUp()`; API: `POST /api/emprestimos`; `/gestao/emprestimos` em construção |
+| RF10 | Registar a devolução, indicando data e estado final do material. | parcial | `Emprestimo::registerReturn()`; API: `POST /api/devolucoes`; sem página |
+| RF11 | Registar períodos de manutenção, o que torna o equipamento indisponível nesse intervalo. | parcial | `Equipamento::startMaintenance()`, `Manutencao::finish()`; API: `/api/manutencoes` (agendar, corrigir, terminar, apagar); `/gestao/manutencoes` em construção |
+| RF12 | Ver o dashboard de gestão: equipamentos por estado, empréstimos em curso e atrasos. | parcial | `Equipamento::countByState()`, `Emprestimo::scopeOngoing()`, `scopeOverdue()`; API: `GET /api/emprestimos?em_curso=1` e `?atrasados=1`; `/gestao/painel` em construção |
 | RF13 | Gerir categorias (criar, listar, editar, apagar). | parcial | API: `/api/categorias` (CRUD, escrita só administrador); Web `/admin/categorias` em construção |
-| RF14 | Gerir equipamentos (criar, listar, editar, apagar). | não encontrado | Só o modelo `Equipamento`; sem controlador nem rotas; `/admin/equipamentos` em construção |
+| RF14 | Gerir equipamentos (criar, listar, editar, apagar). | parcial | API: `/api/equipamentos` (CRUD, escrita só administrador); Web `/admin/equipamentos` em construção |
 | RF15 | Gerir utilizadores e atribuir-lhes papéis. | parcial | API: `/api/users` (CRUD, só administrador); Web `/admin/utilizadores` em construção |
 
-> **TODO (grupo):** atualizar a coluna "Estado" na versão final, depois de a Web e a API estarem completas. O estado acima reflete o código em 08-12-2026.
+> **TODO (grupo):** atualizar a coluna "Estado" na versão final, depois de a Web estar completa. A parte da API reflete o código em 14-12-2026; a parte da Web reflete o código em 08-12-2026.
 
 Nota da Entrega 1: o RNF13 refere "RF16", que não está definido. 
 
@@ -96,7 +96,7 @@ Nota sobre RN03: a Entrega 1 diz "não anterior", ou seja, permitiria `fim = in�
 | RNF10 | Backups diários automatizados. | fora de âmbito | Trabalho futuro |
 | RNF11 | Disponibilidade de 99,9%. | fora de âmbito | Trabalho futuro |
 | RNF12 | Acessibilidade WCAG 2.1 AA. | fora de âmbito | Só rótulos e contraste básicos (a confirmar pela Web) |
-| RNF13 | Documentação da API. | parcial | `docs/api.md` cobre autenticação, categorias e users |
+| RNF13 | Documentação da API. | implementado | `docs/api.md` cobre todos os endpoints |
 | RNF15 | Suporte de 50 utilizadores em simultâneo. | fora de âmbito | Trabalho futuro |
 
 "Fora de âmbito" segue a lista "Out of scope for P2" em `obsidianOrganization/TODO.md`. A Entrega 1 não define RNF14.
