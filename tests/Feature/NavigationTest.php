@@ -137,6 +137,7 @@ class NavigationTest extends TestCase
         $user = $this->userWithRole($role);
 
         // Their Painel is the management one, with no "Minhas reservas", "Histórico" or "Nova reserva"
+        $this->actingAs($user)->get('/dashboard')->assertRedirect(route('gestao.painel'));
         $this->actingAs($user)->get(route('gestao.painel'))
             ->assertOk()
             ->assertDontSee('Minhas reservas')
