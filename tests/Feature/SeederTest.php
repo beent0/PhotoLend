@@ -21,7 +21,6 @@ class SeederTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Storage::fake('public'); // the seeder copies the photos to the public disk
         $this->seed();
     }
 

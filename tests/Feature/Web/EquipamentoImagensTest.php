@@ -24,7 +24,6 @@ class EquipamentoImagensTest extends TestCase
     {
         parent::setUp();
 
-        Storage::fake('public');
         $this->admin = User::factory()->administrador()->create();
     }
 
