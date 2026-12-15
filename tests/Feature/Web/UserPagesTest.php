@@ -54,6 +54,35 @@ class UserPagesTest extends TestCase
             ->assertSee(route('dashboard'));
     }
 
+    public function test_home_page_shows_categories_without_counting_inactive_equipment(): void
+    {
+        $luz = Categoria::factory()->create(['category_name' => 'Iluminação']);
+        Equipamento::factory()->create(['category_id' => $luz->category_id, 'state' => 'disponivel']);
+        Equipamento::factory()->create(['category_id' => $luz->category_id, 'state' => 'emprestado']);
+        Equipamento::factory()->create(['category_id' => $luz->category_id, 'state' => 'inativo']);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Iluminação')
+            ->assertSee('2 equipamentos')
+            ->assertSee(route('catalogo.index', ['categoria' => $luz->category_id]));
+    }
+
+    public function test_home_page_shows_the_photo_of_an_available_equipment(): void
+    {
+        $categoria = Categoria::factory()->create();
+        // Not available: never the big photo, even with a photo (it is created first, so it would be picked first)
+        $emprestado = Equipamento::factory()->create(['category_id' => $categoria->category_id, 'model' => 'Emprestado', 'state' => 'emprestado']);
+        $emprestado->imagens()->create(['path' => 'equipamentos/E.jpg', 'position' => 0]);
+        $livre = Equipamento::factory()->create(['category_id' => $categoria->category_id, 'model' => 'Livre', 'state' => 'disponivel']);
+        $livre->imagens()->create(['path' => 'equipamentos/L.jpg', 'position' => 0]);
+
+        $this->get('/')
+            ->assertOk()
+            // The big photo comes first; the borrowed one only appears later, in its category
+            ->assertSeeInOrder(['equipamentos/L.jpg', 'Livre', '· disponível', 'equipamentos/E.jpg']);
+    }
+
     // #27
 
     public function test_catalogue_searches_by_brand_model_serial_and_category(): void
