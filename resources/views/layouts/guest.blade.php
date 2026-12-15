@@ -18,7 +18,7 @@
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100">
             <div>
                 <a href="/" class="flex flex-col items-center gap-2 text-gray-800">
-                    <x-application-logo class="w-16 h-16 text-indigo-600" />
+                    <x-application-logo class="w-16 h-16 text-gray-900" />
                     <span class="font-semibold text-xl">{{ config('app.name', 'PhotoLend') }}</span>
                 </a>
             </div>
