@@ -13,7 +13,7 @@ Delivery 2 report (due 11-12-2026), written in Portuguese. The built PDF is `Pho
 
 Option 1, Google Docs (as in Delivery 1): paste `report.md` into a Google Doc. Fix the headings and tables, insert the diagrams (`diagrams/*.png`) and screenshots as images, then File > Download > PDF.
 
-Option 2, pandoc + a Chromium browser (no LaTeX needed). This is how `PhotoLend_JB_MS_YM_Entrega2.pdf` was built. `pdf.css` gives A4 pages, one numbered section per page, and readable tables:
+Option 2, pandoc + a Chromium browser (no LaTeX needed). This is how `PhotoLend_JB_MS_YM_Entrega2.pdf` was built. `pdf.css` gives A4 pages with page numbers, sections that run on without forced page breaks, headings kept with the text after them, table rows that never split (short tables stay whole, long ones repeat their header), and the screenshots two per row:
 
 ```
 cd docs/report
