@@ -11,11 +11,12 @@ use App\Http\Controllers\Web\Gestao\ManutencaoController;
 use App\Http\Controllers\Web\Gestao\PainelController;
 use App\Http\Controllers\Web\Gestao\ReservaController as GestaoReservaController;
 use App\Http\Controllers\Web\HistoricoController;
+use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\ReservaController;
 use Illuminate\Support\Facades\Route;
 
 // Public home page (#26).
-Route::view('/', 'welcome')->name('home');
+Route::get('/', HomeController::class)->name('home');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->middleware('verified')->name('dashboard'); // #32

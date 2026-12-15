@@ -16,7 +16,7 @@
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}" class="flex items-center gap-2 text-gray-800">
-                        <x-application-logo class="block h-8 w-auto text-indigo-600" />
+                        <x-application-logo class="block h-8 w-auto text-gray-900" />
                         <span class="font-semibold text-lg">{{ config('app.name', 'PhotoLend') }}</span>
                     </a>
                 </div>
