@@ -40,7 +40,7 @@ Esta entrega acrescenta à Entrega 1 (camada de dados) a camada de negócio, a i
 
 ## 2. Análise do problema
 
-O domínio resume-se a uma pergunta: quem (User) pediu o quê (Equipamento), quando (Reserva) e o que aconteceu depois (Empréstimo e Devolução). A Categoria organiza o catálogo e a Manutenção explica porque é que um equipamento fica indisponível.
+O sistema regista quem (User) pediu o quê (Equipamento), para quando (Reserva) e o que aconteceu depois (Empréstimo e Devolução). A Categoria organiza o catálogo e a Manutenção explica porque é que um equipamento fica indisponível.
 
 Pontos que o problema exige resolver:
 
@@ -472,51 +472,51 @@ A API é REST, devolve JSON e está em `routes/api.php` (prefixo `/api`). O util
 ### Decisões
 
 #### Arquitetura
-- **As regras de negócio estão nos modelos**, e não nos controladores: `Reserva::book()`, `approve()`, `refuse()`, `cancel()`, `pickUp()`, `Emprestimo::registerReturn()`, `Equipamento::startMaintenance()` e `Manutencao::finish()`. A Web e a API chamam o mesmo código, por isso não há regras duplicadas. O controlador só trata do pedido e da resposta.
-- **Rotas explícitas**, uma linha por endpoint e sem `apiResource`. Em `routes/api.php` vê-se que operações existem e que papel acede a cada uma.
-- **As respostas JSON passam por API Resources**, um por modelo (`app/Http/Resources`), para o formato ser igual em todos os endpoints e nunca devolver a palavra-passe.
-- **A validação tem duas partes.** O Form Request verifica o formato dos campos (obrigatório, tipo, tamanho, único, existe). As regras do domínio (equipamento disponível, fim depois do início, estado que permite a operação) estão no modelo e, se falharem, a API responde `422` com a mensagem no campo certo. As páginas de administração da Web usam os mesmos Form Requests, por isso a Web e a API aceitam os mesmos dados.
+- As regras de negócio estão nos modelos, e não nos controladores: `Reserva::book()`, `approve()`, `refuse()`, `cancel()`, `pickUp()`, `Emprestimo::registerReturn()`, `Equipamento::startMaintenance()` e `Manutencao::finish()`. A Web e a API chamam o mesmo código, por isso não há regras duplicadas. O controlador só trata do pedido e da resposta.
+- Rotas explícitas, uma linha por endpoint e sem `apiResource`. Em `routes/api.php` vê-se que operações existem e que papel acede a cada uma.
+- As respostas JSON passam por API Resources, um por modelo (`app/Http/Resources`), para o formato ser igual em todos os endpoints e nunca devolver a palavra-passe.
+- A validação tem duas partes. O Form Request verifica o formato dos campos (obrigatório, tipo, tamanho, único, existe). As regras do domínio (equipamento disponível, fim depois do início, estado que permite a operação) estão no modelo e, se falharem, a API responde `422` com a mensagem no campo certo. As páginas de administração da Web usam os mesmos Form Requests, por isso a Web e a API aceitam os mesmos dados.
 
 #### Autenticação
-- **Laravel Sanctum com token Bearer.** A Web usa sessão (Breeze) e a API usa tokens, sobre a mesma tabela `users` e os mesmos papéis.
-- **O login aceita o email ou o username.** O username só tem letras, dígitos, `-` e `_`, sem `@`, por isso nunca se confunde com um email.
-- **A mesma mensagem ("Credenciais inválidas.") para utilizador inexistente e palavra-passe errada**, para não revelar que contas existem.
-- **O logout apaga só o token do pedido**; os outros dispositivos mantêm a sessão. Cada token tem o nome do dispositivo (`device_name`, ou `api` por omissão).
+- Laravel Sanctum com token Bearer. A Web usa sessão (Breeze) e a API usa tokens, sobre a mesma tabela `users` e os mesmos papéis.
+- O login aceita o email ou o username. O username só tem letras, dígitos, `-` e `_`, sem `@`, por isso nunca se confunde com um email.
+- A mesma mensagem ("Credenciais inválidas.") para utilizador inexistente e palavra-passe errada, para não revelar que contas existem.
+- O logout apaga só o token do pedido; os outros dispositivos mantêm a sessão. Cada token tem o nome do dispositivo (`device_name`, ou `api` por omissão).
 
 #### Autorização
-- **Autorização com Gates** (RNF04), definidos em `AppServiceProvider`: `gerir` (gestor e administrador), `administrar` (só administrador) e `aceder-reserva` (o dono da reserva, o gestor ou o administrador). Uma recusa dá `403` com a mensagem "Não tem permissão para aceder a este recurso.".
-- **Três níveis de rotas:** pública (só `/login`), qualquer utilizador autenticado (`auth:sanctum`) e protegida por um Gate (`can:gerir` ou `can:administrar`). O papel exigido vê-se em `routes/api.php`.
-- **A regra do dono fica no controlador:** ver ou cancelar uma reserva chama `Gate::authorize('aceder-reserva', $reserva)`, porque depende da reserva e não só do papel; a reserva de outro utilizador dá `403`.
-- **O utilizador não vê equipamento `inativo`** (`cannot('gerir')`): a lista não o mostra e o detalhe responde `404`, como se não existisse. Da mesma forma, a lista de reservas só mostra as suas.
-- **O papel (`role`) está fora do `$fillable`:** nenhum pedido o consegue atribuir; só o administrador o altera em `/users`.
+- Autorização com Gates (RNF04), definidos em `AppServiceProvider`: `gerir` (gestor e administrador), `administrar` (só administrador) e `aceder-reserva` (o dono da reserva, o gestor ou o administrador). Uma recusa dá `403` com a mensagem "Não tem permissão para aceder a este recurso.".
+- Três níveis de rotas: pública (só `/login`), qualquer utilizador autenticado (`auth:sanctum`) e protegida por um Gate (`can:gerir` ou `can:administrar`). O papel exigido vê-se em `routes/api.php`.
+- A regra do dono fica no controlador: ver ou cancelar uma reserva chama `Gate::authorize('aceder-reserva', $reserva)`, porque depende da reserva e não só do papel; a reserva de outro utilizador dá `403`.
+- O utilizador não vê equipamento `inativo` (`cannot('gerir')`): a lista não o mostra e o detalhe responde `404`, como se não existisse. Da mesma forma, a lista de reservas só mostra as suas.
+- O papel (`role`) está fora do `$fillable`: nenhum pedido o consegue atribuir; só o administrador o altera em `/users`.
 
 #### Operações que existem
-- **Uma reserva cancela-se e não se apaga:** `DELETE /reservas/{id}` passa-a a `cancelada` e devolve `200` com a reserva. Não há `PUT` nem `PATCH`: para mudar, cancela-se e reserva-se de novo.
-- **Empréstimos e devoluções são histórico:** só se listam, consultam e registam; não se editam nem se apagam (`405`).
-- **Numa manutenção só se corrigem o motivo e o fim** (`PATCH`, sem `PUT`). Termina-se com `/terminar` e só se apaga se ainda não começou, para não perder o histórico do equipamento.
-- **O cliente não escolhe o dono nem o estado:** a reserva é sempre do utilizador autenticado e começa `pendente` (o `user_id` e o `state` enviados são ignorados). No equipamento, o administrador só escolhe `disponivel` ou `inativo`; `emprestado` e `manutencao` vêm do levantamento e da manutenção, e o estado não muda enquanto o equipamento está emprestado ou em manutenção (`422`).
+- Uma reserva cancela-se e não se apaga: `DELETE /reservas/{id}` passa-a a `cancelada` e devolve `200` com a reserva. Não há `PUT` nem `PATCH`: para mudar, cancela-se e reserva-se de novo.
+- Empréstimos e devoluções são histórico: só se listam, consultam e registam; não se editam nem se apagam (`405`).
+- Numa manutenção só se corrigem o motivo e o fim (`PATCH`, sem `PUT`). Termina-se com `/terminar` e só se apaga se ainda não começou, para não perder o histórico do equipamento.
+- O cliente não escolhe o dono nem o estado: a reserva é sempre do utilizador autenticado e começa `pendente` (o `user_id` e o `state` enviados são ignorados). No equipamento, o administrador só escolhe `disponivel` ou `inativo`; `emprestado` e `manutencao` vêm do levantamento e da manutenção, e o estado não muda enquanto o equipamento está emprestado ou em manutenção (`422`).
 
 #### Integridade dos dados
-- **Apagar é recusado com `409`** numa categoria com equipamento, num equipamento com reservas ou manutenções e num utilizador com reservas ou empréstimos: as chaves estrangeiras são `CASCADE` e o histórico perdia-se.
-- **O administrador não se pode apagar nem retirar a si próprio o papel de administrador**, por isso existe sempre pelo menos um administrador.
-- **Uma palavra-passe nova revoga todos os tokens do utilizador**, exceto o do próprio pedido quando é o administrador a mudar a sua.
-- **Ao apagar um utilizador, os tokens são apagados na mesma transação**, porque a tabela de tokens não tem chave estrangeira para `users`.
-- **Ao apagar um equipamento, as fotos também são apagadas:** a base de dados remove as linhas de `equipamento_imagens` (cascade) e o modelo remove os ficheiros. Isto vale para a Web e para a API.
+- Apagar é recusado com `409` numa categoria com equipamento, num equipamento com reservas ou manutenções e num utilizador com reservas ou empréstimos: as chaves estrangeiras são `CASCADE` e o histórico perdia-se.
+- O administrador não se pode apagar nem retirar a si próprio o papel de administrador, por isso existe sempre pelo menos um administrador.
+- Uma palavra-passe nova revoga todos os tokens do utilizador, exceto o do próprio pedido quando é o administrador a mudar a sua.
+- Ao apagar um utilizador, os tokens são apagados na mesma transação, porque a tabela de tokens não tem chave estrangeira para `users`.
+- Ao apagar um equipamento, as fotos também são apagadas: a base de dados remove as linhas de `equipamento_imagens` (cascade) e o modelo remove os ficheiros. Isto vale para a Web e para a API.
 
 #### Respostas
-- **As listas são paginadas** (15 por página, `?per_page=` até 100), exceto a das categorias, que são poucas.
-- **Cada recurso tem filtros próprios** (`search`, `category_id`, `state`, `inicio` e `fim`, `em_curso`, `atrasados`, `final_state`, `equipment_id`, `role`), também validados: um filtro inválido dá `422`.
-- **As categorias são ordenadas sem acentos**, em PHP, porque o SQLite punha "Áudio" depois de "Z".
-- **Códigos usados:** 200, 201, 204, 401, 403, 404, 409, 422 e 429, com as mensagens de erro em português. O texto tem de ser UTF-8 válido (regra `ValidUtf8`), senão `422`.
-- **As fotos dos equipamentos não estão na API.** São uma funcionalidade da interface Web (#38); a API trata dos dados do catálogo.
+- As listas são paginadas (15 por página, `?per_page=` até 100), exceto a das categorias, que são poucas.
+- Cada recurso tem filtros próprios (`search`, `category_id`, `state`, `inicio` e `fim`, `em_curso`, `atrasados`, `final_state`, `equipment_id`, `role`), também validados: um filtro inválido dá `422`.
+- As categorias são ordenadas sem acentos, em PHP, porque o SQLite punha "Áudio" depois de "Z".
+- Códigos usados: 200, 201, 204, 401, 403, 404, 409, 422 e 429, com as mensagens de erro em português. O texto tem de ser UTF-8 válido (regra `ValidUtf8`), senão `422`.
+- As fotos dos equipamentos não estão na API. São uma funcionalidade da interface Web (#38); a API trata dos dados do catálogo.
 
 #### Segurança
-- **Rate limiting (RNF07):** 60 pedidos por minuto por IP em toda a API e, no `/login`, 5 tentativas por minuto por login e IP, contra a adivinhação de palavras-passe.
-- **Palavras-passe guardadas com hash** (cast `hashed`, RNF08) e nunca devolvidas.
+- Rate limiting (RNF07): 60 pedidos por minuto por IP em toda a API e, no `/login`, 5 tentativas por minuto por login e IP, contra a adivinhação de palavras-passe.
+- Palavras-passe guardadas com hash (cast `hashed`, RNF08) e nunca devolvidas.
 
 #### Documentação e testes
-- **`docs/api.md` documenta cada endpoint**, em inglês, no repositório; o relatório resume a API nesta secção e remete para esse ficheiro.
-- **Testes de feature por recurso** em `tests/Feature/Api`, com pedidos HTTP reais e um utilizador de cada papel (ver "Testes" abaixo), e CI no GitHub Actions em cada pull request.
+- `docs/api.md` documenta cada endpoint, em inglês, no repositório; o relatório resume a API nesta secção e remete para esse ficheiro.
+- Testes de feature por recurso em `tests/Feature/Api`, com pedidos HTTP reais e um utilizador de cada papel (ver "Testes" abaixo), e CI no GitHub Actions em cada pull request.
 
 ### Exemplo
 
