@@ -2,28 +2,34 @@
 
 [![CI](https://github.com/beent0/PhotoLend/actions/workflows/ci.yml/badge.svg)](https://github.com/beent0/PhotoLend/actions/workflows/ci.yml)
 
-Web app for lending photography and video equipment within an institution: catalogue, reservations, loans, returns and maintenance.
+Aplicação Web para o empréstimo institucional de equipamento de fotografia e vídeo: catálogo, reservas, empréstimos, devoluções e manutenções.
 
-Programação Web project, Universidade dos Açores. Authors: Manuel Santos, Yuri Moreira, João Bento.
+Projeto de Programação Web, Universidade dos Açores (2026/2027). Autores: Manuel Santos, Yuri Moreira, João Bento.
 
-## Stack
-- PHP 8.3+, Laravel 13, Eloquent
-- MySQL 8 (SQLite also works)
-- Blade + Vite
+## Tecnologias
 
-## Setup
-Requires PHP 8.3+, Composer, Node.js/npm and a running MySQL server.
+- PHP 8.3 ou superior, Laravel 13 e Eloquent
+- MySQL ou MariaDB (usamos o MariaDB 10.4 do XAMPP); o SQLite também funciona
+- Laravel Breeze (Blade, Tailwind CSS 3, Alpine.js) e Vite
+- Laravel Sanctum para a API
+
+## Instalação
+
+É preciso ter PHP 8.3 ou superior, Composer, Node.js com npm e um servidor MySQL ou MariaDB a correr.
 
 ```sh
 git clone https://github.com/beent0/PhotoLend.git
 cd PhotoLend
 composer setup
+php artisan storage:link
+php artisan migrate:fresh --seed
 ```
 
-`composer setup` installs dependencies, creates `.env` from `.env.example`, generates the app key, runs the migrations and builds the frontend.
+O `composer setup` instala as dependências, cria o `.env` a partir do `.env.example`, gera a chave da aplicação, corre as migrations e compila o frontend. O `storage:link` torna públicas as fotografias dos equipamentos. O `migrate:fresh --seed` apaga todas as tabelas e cria os dados de demonstração.
 
-### Database
-`.env.example` uses MySQL:
+### Base de dados
+
+O `.env.example` usa MySQL:
 
 ```ini
 DB_CONNECTION=mysql
@@ -34,36 +40,61 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Change the credentials in `.env` if yours differ. `migrate --force` creates the `photolend` database if it does not exist. Then run `php artisan migrate:fresh --seed` for the sample data.
+Altere as credenciais no `.env` se as suas forem outras. O `migrate --force` cria a base de dados `photolend` se ela não existir.
 
-To use SQLite instead, set `DB_CONNECTION=sqlite` and remove the other `DB_` lines. The date CHECK constraints (RN03) are only added on MySQL.
+Com o XAMPP em Linux, arranque o MariaDB com `sudo /opt/lampp/lampp startmysql` e indique o socket no `.env`:
 
-## Development
-```sh
-composer dev    # server, queue, logs and Vite together
-composer test   # run the test suite
+```ini
+DB_SOCKET=/opt/lampp/var/mysql/mysql.sock
 ```
 
-## Database
-Tables follow the domain model in the project report:
-`users`, `categorias`, `equipamentos`, `reservas`, `reserva_equipamento`, `emprestimos`, `devolucoes`, `manutencoes`.
+Para usar SQLite, defina `DB_CONNECTION=sqlite` e retire as outras linhas `DB_`. As restrições CHECK das datas (RN03) só são criadas em MySQL e MariaDB.
 
-User roles (`users.role`): `utilizador`, `gestor`, `administrador`.
+### Contas de demonstração
 
-## Project organisation
-- `obsidianOrganization/TODO.md`: task list, split between the 3 members
-- `obsidianOrganization/Changes/`: one note per change to the code
+O seeder cria uma conta por papel, todas com a palavra-passe `password`:
 
-## Continuous integration
-GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and on every push to `master`:
-- **Tests**: PHP 8.4, `composer install`, `npm run build`, `php artisan test` (SQLite in memory)
-- **Code style**: `vendor/bin/pint --test`
+| Utilizador | Papel |
+|---|---|
+| `testuser` | utilizador |
+| `gestor` | gestor |
+| `admin` | administrador |
 
-A red check on the PR means something is broken: fix it before merging. Run the same checks locally with `composer test` and `vendor/bin/pint --test` (or `vendor/bin/pint` to fix the style).
+## Desenvolvimento
 
-## Workflow
-1. Create a branch per task: `git switch -c feature/<name>`
-2. Commit your own work, so each member's contribution is visible
-3. Open a pull request into `master`; another member reviews it
-4. Wait for the CI checks (tests + Pint) to pass before merging
-5. Add a note in `obsidianOrganization/Changes/` and tick the task in `TODO.md`
+```sh
+php artisan serve   # aplicação em http://localhost:8000
+composer dev        # servidor, fila, registos e Vite em simultâneo
+composer test       # testes (SQLite em memória, por omissão)
+```
+
+Para correr os testes em MariaDB ou MySQL, que é onde existem as restrições CHECK, crie a base de dados `photolend_test` e execute:
+
+```sh
+DB_CONNECTION=mysql DB_DATABASE=photolend_test php artisan test
+```
+
+## Base de dados
+
+As tabelas seguem o modelo de domínio do relatório: `users`, `categorias`, `equipamentos`, `equipamento_imagens`, `reservas`, `reserva_equipamento`, `emprestimos`, `devolucoes` e `manutencoes`.
+
+Papéis dos utilizadores (`users.role`): `utilizador`, `gestor` e `administrador`. O acesso é controlado por Gates definidos em `AppServiceProvider` e pelo middleware `can:` nas rotas.
+
+## Documentação
+
+- `docs/report/`: relatório da Entrega 2 (`report.md` e o PDF gerado)
+- `docs/api.md`: documentação da API REST, endpoint a endpoint
+- `docs/testes-manuais.md`: guião de testes manuais da interface Web
+- `docs/defesa-*.md`: guiões da defesa individual de cada elemento
+
+## Organização do projeto
+
+- `obsidianOrganization/TODO.md`: lista de tarefas, dividida pelos três elementos
+- `obsidianOrganization/Changes/`: uma nota por cada alteração ao código
+
+## Integração contínua
+
+O GitHub Actions (`.github/workflows/ci.yml`) corre em cada pull request e em cada push para `master`:
+
+- Testes: PHP 8.4, `composer install`, `npm run build` e `php artisan test` (SQLite em memória)
+- Estilo do código: `vendor/bin/pint --test`
